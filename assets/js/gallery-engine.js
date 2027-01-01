@@ -8,8 +8,8 @@
    ========================================================================== */
 
 import * as THREE from "../vendor/three.module.min.js";
-import { VITRINE_EXHIBITS, createVitrineShowcase } from "./museum-vitrines.js";
-import { PeriGuide3D } from "./peri-guide.js";
+import { VITRINE_EXHIBITS, createVitrineShowcase } from "./museum-vitrines.js?v=peri-panda-v3";
+import { PeriGuide3D } from "./peri-guide.js?v=peri-panda-v3";
 
 /* ---------- Procedural High-Detail Architectural Textures ---------- */
 function makeFloorTexture(style = "oak", repeatY = 14) {
