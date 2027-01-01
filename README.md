@@ -1,23 +1,16 @@
-# MuseumBHM 3D Spaces — Begehbare Virtuelle Ausstellung
+# MuseumBHM 3D — Begehbare Virtuelle Ausstellung
 
-Ein begehbares 3D-Online-Museum für Schwarze Geschichte im Stil von **MetaSteps / Artsteps** — direkt im Browser am Computer und Smartphone erlebbar, **100 % frei zugänglich, ohne Paywall, ohne Werbung, ohne Login, ohne externe CDNs (FSK 0)**.
+Ein authentisches, begehbares 3D-Online-Museum für Schwarze Geschichte direkt im Browser am Computer und Smartphone — **100 % frei zugänglich, ohne Paywall, ohne Werbung, ohne Login, ohne externe CDNs (FSK 0)**.
 
-## 5 Begehbare 3D-Ausstellungsräume (100 % Daten aus Peri_Datenbank / PeriBHM)
-1. **Hauptgalerie — Persönlichkeiten (`56`)**: Lichtdurchfluteter Museumssaal mit Eichenparkett, Oberlicht, Sitzbänken, 56 gerahmten Porträts an Außen- und Mittelwänden sowie 3D-Sockel-Skulpturen.
-2. **Zeit-Galerie — Historische Momente (`50`)**: Chronologischer Galerie-Rundgang durch 50 fotografisch dokumentierte Wendepunkte von 1324 bis heute.
-3. **Halle des Gedenkens — Mahnmale (`30`, FSK 0)**: Würdevoller, ruhiger Schiefer-Raum mit zentraler Licht-Stele und 30 sorgfältig kuratierten Gedenk-Kapiteln.
-4. **Gegenwart-Pavillon — Stimmen der Jetztzeit (`44`)**: Moderner Marmor-Loft-Saal mit 44 zeitgenössischen Stimmen (33 CC-Porträts + 11 dynamische Typografie-Kunstwerke).
-5. **3D-Rotunde — Globus & Skulpturen (`6 + 136`)**: Kreisförmige Rotunde mit drehbarem 3D-Weltglobus (136 anklickbare historische Lichtpunkte) umgeben von allen 6 PBR-3D-Skulpturen auf Museumssockeln.
+## 4 Authentische 3D-Ausstellungssäle (100 % Daten aus Peri_Datenbank / PeriBHM)
+1. **Saal I · Hauptgalerie (`Persönlichkeiten`, 56)**: Lichtdurchfluteter Museumssaal mit Eichenparkett, Putzwänden, Pilastern, Lichtschienen-Spots, Passepartout-Rahmen, gepolsterten Lederbänken, Museums-Pflanzen & Besucher-Orientierungspult.
+2. **Saal II · Zeit-Galerie (`Momente`, 50)**: Chronologischer 3D-Rundgang durch 50 fotografisch dokumentierte Wendepunkte.
+3. **Saal III · Halle des Gedenkens (`Gedenken`, 30 · FSK 0)**: Ruhiger, würdevoller Schiefer-Saal mit Bronze-Rahmen und sorgfältig kuratierten Gedenk-Kapiteln.
+4. **Saal IV · Gegenwart-Pavillon (`Jetztzeit`, 44)**: Marmor-Loft-Saal mit 44 zeitgenössischen Stimmen (33 lokale CC-Porträts + 11 Typografie-Kunstwerke).
 
-## MetaSteps-Steuerung & Features
-- **Klick auf den Boden (Steps)**: Leuchtender Fußabdruck-Zielring mit weichem Hingleiten.
-- **360°-Umschauen & Freies Gehen**: Maus/Touch ziehen + `W A S D` / Pfeiltasten + On-Screen Walk-Pad.
-- **Story Path (Geführter Rundgang)**: Automatischer Kamera-Flug von Exponat zu Exponat mit Kurator-Info-Drawer, Original-Zitaten, Zeitstrahlen & **583 geprüften Quellen**.
-- **Live-2D-Grundriss (Mini-Map)**: Echtzeit-Position & Sichtkegel mit Direktklick zum Hinwandern.
-- **3 Lichtstimmungen**: *Tageslicht*, *Vernissage (Warm)* & *Nacht-Galerie (Obsidian)*.
-- **7 DE/EN Audio-Touren (14 MP3s)**, **24 Podcasts & DACH-Kollektive**, **100-Fragen-Quiz** (mit 3D-Direktsprung) & **18 Sprachen** (inkl. RTL `ar`, `fa`).
-
-## Architektur & Datenschutz
-- 100 % lokale Assets (gebündeltes `three.module.min.js` r170, alle Porträts, Fotos, MP3s & i18n-Dateien im Repo).
-- Strikte Content-Security-Policy (`default-src 'self'`), keine Tracker, keine Cookies.
-- Läuft direkt auf GitHub Pages (`https://tobiasjana11-bot.github.io/museumbhm/` & `https://museumbhm.github.io/`).
+## Besucherfreundliches Museums-Erlebnis
+- **2-Stufen-Interaktion:**
+  1. **Klick auf ein Bild:** Du trittst direkt vor das gerahmte Werk und seine große **Museums-Infotafel** rechts daneben (bereits mit Kurzinfo & Hinweis).
+  2. **Klick auf die Infotafel:** Öffnet das **Split-Screen-Museums-Overlay** mit gerahmtem Porträt/Foto links und kuratierter Geschichte, Original-Zitaten, Zeitstrahl, verknüpften Stationen & **583 geprüften Quellen** rechts.
+- **Begehbare Audio-Guide-Führung (7 DE/EN Touren · 14 MP3s):** Dein 3D-Guide geht automatisch mit dir von Bild zu Bild (inkl. Saalwechsel, Stations-Chips zum direkten Springen & optionalem **Museums-Raumklang** mit leisen Schritten & Stations-Gong).
+- **Live-2D-Grundriss (Mini-Map)**, **3 Lichtstimmungen** (*Tageslicht*, *Vernissage*, *Nacht*), **24 Podcasts & DACH-Kollektive**, **100-Fragen-Quiz** & **18 Sprachen** (inkl. RTL `ar`, `fa`).
