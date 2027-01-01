@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="de-AT" data-theme="obsidian">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';" />
+  <meta name="referrer" content="no-referrer" />
+  <title>MuseumBHM — Das lebendige digitale Museum für Schwarze Geschichte</title>
+  <meta name="description" content="MuseumBHM: Ein modernes, interaktives digitales Museum für zu Hause. 56 Persönlichkeiten, 50 historische Momente, 30 Mahnmale (FSK 0), 44 Stimmen der Jetztzeit, Holo-Zeitstrahl, interaktive 3D-Modelle, 3D-Weltkarte, 7 DE/EN Audio-Touren &amp; 100-Fragen-Quiz." />
+  <meta name="theme-color" content="#090A0F" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="manifest" href="site.webmanifest" />
+  <link rel="stylesheet" href="assets/css/museum.css" />
+</head>
+<body>
+  <a href="#museum-stage" class="skip-link">Direkt ins Museum springen</a>
+
+  <!-- Ambient Museum Light Wash (Compositor-only, non-intrusive) -->
+  <div class="ambient-aura" aria-hidden="true"></div>
+
+  <!-- Floating Architectural Museum HUD (Cosmos / Sana Pattern) -->
+  <header class="museum-hud" id="museum-hud">
+    <div class="museum-hud__inner">
+      <button type="button" class="brand-emblem" data-nav="atrium" aria-label="MuseumBHM Startseite Atrium">
+        <span class="brand-emblem__mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <rect x="2" y="2" width="28" height="28" rx="8" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="16" cy="16" r="8" stroke="#5ED3C6" stroke-width="1.4" stroke-dasharray="3 2"/>
+            <circle cx="16" cy="16" r="4" fill="#E2B463"/>
+          </svg>
+        </span>
+        <span class="brand-emblem__text">
+          <strong>MuseumBHM</strong>
+          <small>Digitales Museum</small>
+        </span>
+      </button>
+
+      <nav class="hud-nav" aria-label="Museumssäle">
+        <button type="button" class="hud-nav__btn is-active" data-nav="atrium" aria-current="page">Atrium</button>
+        <button type="button" class="hud-nav__btn" data-nav="holo">Holo-Zeitstrahl</button>
+        <button type="button" class="hud-nav__btn" data-nav="studio3d">3D-Kabinett</button>
+        <button type="button" class="hud-nav__btn" data-nav="halls">Säle</button>
+        <button type="button" class="hud-nav__btn" data-nav="audio">Audio-Guide</button>
+        <button type="button" class="hud-nav__btn" data-nav="quiz">Quiz</button>
+      </nav>
+
+      <div class="hud-tools">
+        <button type="button" id="quick-search-open" class="hud-icon-btn" aria-label="Museum durchsuchen (Taste /)" title="Suchen (/)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+
+        <div class="lang-box" id="lang-box">
+          <button type="button" id="lang-trigger" class="hud-pill-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Sprache wählen">
+            <span id="lang-flag-slot" class="lang-flag-slot" aria-hidden="true"></span>
+            <span id="lang-code-label">DE</span>
+            <span aria-hidden="true">▾</span>
+          </button>
+          <div id="lang-menu" class="lang-dropdown" role="menu" aria-label="18 Sprachen" hidden></div>
+        </div>
+
+        <button type="button" id="theme-toggle" class="hud-icon-btn" aria-label="Lichtstimmung wechseln (Abendmuseum / Tageslicht-Galerie)" title="Abendmuseum / Tageslicht">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="museum-stage" class="museum-stage" tabindex="-1">
+
+    <!-- ====================================================================
+         WING 0: LICHT-ATRIUM (Cinematic Entry + Live 3D Orbital Sculpture)
+         ==================================================================== -->
+    <section id="wing-atrium" class="wing is-active" data-wing="atrium" aria-labelledby="atrium-title">
+      <div class="atrium-hero">
+        <div class="atrium-hero__copy">
+          <p class="eyebrow-tag">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>Willkommen im MuseumBHM · Frei zugänglich · FSK 0 · 18 Sprachen</span>
+          </p>
+          <h1 id="atrium-title" class="display-title">
+            Geschichte, die man <em>drehen</em>, <em>hören</em> und <em>spüren</em> kann.
+          </h1>
+          <p class="hero-lead">
+            Tritt ein in dein lebendiges Museum für zu Hause: Wandere durch 800 Jahre Schwarze Geschichte — von den Gelehrten Timbuktus über Wien und Harlem bis in die Gegenwart. Mit holografischem Zeitstrahl, interaktiven 3D-Artefakten, 7 kuratierten Audio-Touren und 180+ nahbaren Geschichten.
+          </p>
+          <div class="hero-cta-row">
+            <button type="button" class="btn-gold" data-nav="holo">
+              <span>Holo-Zeitstrahl betreten</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="btn-glass" data-nav="studio3d">
+              <span>3D-Artefakte &amp; Globus</span>
+            </button>
+            <button type="button" class="btn-ghost-audio" id="hero-start-audio">
+              <span aria-hidden="true">🎧</span>
+              <span>Audio-Guide starten</span>
+            </button>
+          </div>
+
+          <div class="atrium-metrics" aria-label="Sammlungsbestand">
+            <div class="metric-cell">
+              <strong class="metric-num">56</strong>
+              <span>Persönlichkeiten</span>
+            </div>
+            <div class="metric-cell">
+              <strong class="metric-num">50</strong>
+              <span>Momente</span>
+            </div>
+            <div class="metric-cell">
+              <strong class="metric-num">30</strong>
+              <span>Gedenken</span>
+            </div>
+            <div class="metric-cell">
+              <strong class="metric-num">44</strong>
+              <span>Jetztzeit</span>
+            </div>
+            <div class="metric-cell">
+              <strong class="metric-num">14</strong>
+              <span>Audio-Tracks</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Interactive 3D Atrium Sculpture Stage (Three.js WebGL) -->
+        <div class="atrium-3d-frame" aria-label="Interaktive 3D-Atrium-Skulptur: Globaler Zeit-Astrolabium-Globus">
+          <canvas id="atrium-canvas" class="webgl-canvas" aria-hidden="true"></canvas>
+          <div class="atrium-3d-hud">
+            <div class="atrium-3d-hud__caption">
+              <span class="mono-code">3D-ATRIUM · 136 LICHTPUNKTE</span>
+              <small>Ziehen zum Drehen · Klick ins 3D-Kabinett</small>
+            </div>
+            <div class="atrium-3d-hud__controls">
+              <button type="button" id="atrium-pause-btn" class="mini-hud-btn" aria-label="3D-Rotation pausieren">Pause</button>
+              <button type="button" class="mini-hud-btn mini-hud-btn--gold" data-nav="studio3d">Vollbild 3D ↗</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Curated Room Portals -->
+      <section class="atrium-block" aria-labelledby="portals-heading">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Architektur des Museums</p>
+            <h2 id="portals-heading" class="section-title">Wähle deinen Rundgang</h2>
+          </div>
+          <p class="section-sub">Sechs interaktive Erlebnisräume — alle frei, werbefrei und ohne Anmeldung.</p>
+        </div>
+
+        <div class="portal-grid">
+          <button type="button" class="portal-card" data-nav="holo">
+            <span class="portal-card__num">01</span>
+            <span class="portal-card__tag">Signatur-Erlebnis</span>
+            <h3>Holo-Zeitstrahl</h3>
+            <p>Gleite in 3D-Tiefe durch 800 Jahre Geschichte — 136 leuchtende Stationen von 1100 bis heute.</p>
+            <span class="portal-card__go">Zeitstrahl öffnen →</span>
+          </button>
+
+          <button type="button" class="portal-card" data-nav="studio3d">
+            <span class="portal-card__num">02</span>
+            <span class="portal-card__tag">Echtes WebGL 3D</span>
+            <h3>3D-Kabinett &amp; Globus</h3>
+            <p>Drehe 6 interaktive 3D-Museumsmodelle im Scheinwerferlicht &amp; fliege um die 3D-Weltkarte.</p>
+            <span class="portal-card__go">3D entdecken →</span>
+          </button>
+
+          <button type="button" class="portal-card" data-nav="halls" data-hall-jump="people">
+            <span class="portal-card__num">03</span>
+            <span class="portal-card__tag">Lebendige Biografien</span>
+            <h3>Ausstellungs-Säle</h3>
+            <p>56 Persönlichkeiten, 50 Momente, 30 würdevolle Gedenk-Kapitel, 44 Stimmen heute &amp; 24 Podcasts.</p>
+            <span class="portal-card__go">Säle betreten →</span>
+          </button>
+
+          <button type="button" class="portal-card" data-nav="audio">
+            <span class="portal-card__num">04</span>
+            <span class="portal-card__tag">7 Touren · DE &amp; EN</span>
+            <h3>Audio-Guide</h3>
+            <p>Lass dich von 14 kuratierten Hör-Touren begleiten, während du frei durch das Museum gehst.</p>
+            <span class="portal-card__go">Führung starten →</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Curated Intimate Encounters ("Greifbare Geschichte") -->
+      <section class="atrium-block" aria-labelledby="encounters-heading">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Kuratorische Auswahl</p>
+            <h2 id="encounters-heading" class="section-title">Vier Begegnungen für den Anfang</h2>
+          </div>
+          <button type="button" class="link-gold" data-nav="halls">Alle 180+ Exponate ansehen →</button>
+        </div>
+        <div id="atrium-featured-grid" class="featured-grid"></div>
+      </section>
+    </section>
+
+    <!-- ====================================================================
+         WING 1: HOLO-ZEITSTRAHL (3D-Perspective Holographic Timeline · 136)
+         ==================================================================== -->
+    <section id="wing-holo" class="wing" data-wing="holo" hidden aria-labelledby="holo-title">
+      <div class="wing-header">
+        <div>
+          <p class="section-kicker">Raum 01 · 11. Jahrhundert bis Gegenwart</p>
+          <h2 id="holo-title" class="wing-title">Der Holo-Zeitstrahl</h2>
+          <p class="wing-lead">Scrolle, ziehe oder nutze die Pfeiltasten: Alle 136 Stationen schweben als holografische Licht-Exponate in chronologischer Tiefe vor dir.</p>
+        </div>
+        <div class="holo-controls-top">
+          <div class="chip-group" role="group" aria-label="Typ filtern">
+            <button type="button" class="chip-btn is-active" data-holo-type="all">Alle (136)</button>
+            <button type="button" class="chip-btn" data-holo-type="person">Persönlichkeiten</button>
+            <button type="button" class="chip-btn" data-holo-type="event">Momente</button>
+            <button type="button" class="chip-btn" data-holo-type="memorial">Gedenken</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Epoch Jump Beacons -->
+      <div class="epoch-bar" role="group" aria-label="Zu Epoche springen">
+        <button type="button" class="epoch-pill is-active" data-holo-epoch="all">Gesamter Bogen</button>
+        <button type="button" class="epoch-pill" data-holo-epoch="11-18">11.–18. Jh. · Wurzeln &amp; Reiche</button>
+        <button type="button" class="epoch-pill" data-holo-epoch="19">19. Jh. · Freiheit &amp; Widerstand</button>
+        <button type="button" class="epoch-pill" data-holo-epoch="1900-1969">1900–1969 · Aufbruch &amp; Bürgerrechte</button>
+        <button type="button" class="epoch-pill" data-holo-epoch="1970-now">ab 1970 · Globale Gegenwart</button>
+      </div>
+
+      <!-- 3D Perspective Holographic Stage -->
+      <div class="holo-stage" id="holo-stage" tabindex="0" aria-label="Interaktiver 3D-Holo-Zeitstrahl — Pfeiltasten links/rechts zum Navigieren">
+        <div class="holo-stage__grid-floor" aria-hidden="true"></div>
+        <div class="holo-stage__rail" aria-hidden="true"></div>
+        <div class="holo-year-beacon" id="holo-year-beacon" aria-live="polite">1235</div>
+
+        <button type="button" id="holo-prev" class="holo-arrow holo-arrow--left" aria-label="Vorherige Station">‹</button>
+        <div class="holo-carousel" id="holo-carousel"></div>
+        <button type="button" id="holo-next" class="holo-arrow holo-arrow--right" aria-label="Nächste Station">›</button>
+      </div>
+
+      <!-- Scrubber + Active Station Deep Spotlight -->
+      <div class="holo-footer">
+        <div class="holo-scrubber-wrap">
+          <label for="holo-scrubber" class="visually-hidden">Position im Holo-Zeitstrahl</label>
+          <input type="range" id="holo-scrubber" min="0" max="135" value="0" class="holo-scrubber" />
+          <div class="holo-scrubber-meta">
+            <span id="holo-counter" class="mono-code">001 / 136</span>
+            <span id="holo-region-label" class="mono-code">West- &amp; Zentralafrika</span>
+          </div>
+        </div>
+        <div id="holo-spotlight" class="holo-spotlight"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         WING 2: 3D-ARTEFAKT-KABINETT & 3D-WELTKARTE (Real Three.js WebGL)
+         ==================================================================== -->
+    <section id="wing-studio3d" class="wing" data-wing="studio3d" hidden aria-labelledby="studio3d-title">
+      <div class="wing-header">
+        <div>
+          <p class="section-kicker">Raum 02 · Interaktives WebGL-Kabinett</p>
+          <h2 id="studio3d-title" class="wing-title">3D-Modelle &amp; 3D-Weltkarte</h2>
+          <p class="wing-lead">Untersuche 6 symbolische Museums-Artefakte in echtem 3D — oder wechsle auf den interaktiven Globus mit allen 136 geografischen Stationen.</p>
+        </div>
+        <div class="chip-group" role="tablist" aria-label="3D-Ansicht wählen">
+          <button type="button" role="tab" aria-selected="true" class="chip-btn is-active" data-studio-mode="artifacts">6 Interaktive 3D-Artefakte</button>
+          <button type="button" role="tab" aria-selected="false" class="chip-btn" data-studio-mode="globe">3D-Weltkarte (136 Pins)</button>
+        </div>
+      </div>
+
+      <div class="studio3d-layout">
+        <!-- Main Three.js Viewport (Krea AI clean floating HUD style) -->
+        <div class="studio3d-viewport" id="studio3d-viewport">
+          <canvas id="studio3d-canvas" class="webgl-canvas" aria-hidden="true"></canvas>
+
+          <!-- Floating Top Controls -->
+          <div class="studio3d-topbar">
+            <span id="studio3d-badge" class="mono-pill">ARTEFAKT 01 / 06 · WEBGL PBR</span>
+            <div class="studio3d-actions">
+              <button type="button" id="studio3d-rotate-btn" class="mini-hud-btn">Pause</button>
+              <button type="button" id="studio3d-light-btn" class="mini-hud-btn">Licht: Warmgold</button>
+              <button type="button" id="studio3d-reset-btn" class="mini-hud-btn">Reset</button>
+            </div>
+          </div>
+
+          <!-- Globe Region Fly-To Bar (visible in Globe mode) -->
+          <div class="globe-flybar" id="globe-flybar" hidden>
+            <button type="button" class="mini-hud-btn is-active" data-fly="all">Welt</button>
+            <button type="button" class="mini-hud-btn" data-fly="dach">Wien &amp; DACH</button>
+            <button type="button" class="mini-hud-btn" data-fly="west-zentralafrika">Westafrika</button>
+            <button type="button" class="mini-hud-btn" data-fly="ost-suedafrika">Ost-/Südafrika</button>
+            <button type="button" class="mini-hud-btn" data-fly="karibik">Karibik</button>
+            <button type="button" class="mini-hud-btn" data-fly="nordamerika">Nordamerika</button>
+            <button type="button" class="mini-hud-btn" data-fly="europa-uk">Europa &amp; UK</button>
+          </div>
+
+          <!-- Floating Bottom Hint / Hover Readout -->
+          <div class="studio3d-hint" id="studio3d-hint">
+            <span>Ziehen zum Drehen · Scrollen/Buttons zum Zoomen · Pins/Hotspots anklickbar</span>
+            <div class="zoom-pair">
+              <button type="button" id="studio3d-zoom-in" class="mini-hud-btn" aria-label="Heranzoomen">+</button>
+              <button type="button" id="studio3d-zoom-out" class="mini-hud-btn" aria-label="Herauszoomen">−</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Curator Inspector Panel -->
+        <aside class="studio3d-inspector" id="studio3d-inspector" aria-live="polite">
+          <!-- Artifact Selector List -->
+          <div id="artifact-selector" class="artifact-list"></div>
+          <div id="artifact-detail" class="inspector-detail"></div>
+          <div id="globe-detail" class="inspector-detail" hidden></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         WING 3: AUSSTELLUNGS-SÄLE (56 People, 50 Moments, 30 Memorials, 44+24)
+         ==================================================================== -->
+    <section id="wing-halls" class="wing" data-wing="halls" hidden aria-labelledby="halls-title">
+      <div class="wing-header">
+        <div>
+          <p class="section-kicker">Raum 03 · Kuratierte Sammlung</p>
+          <h2 id="halls-title" class="wing-title">Die Ausstellungs-Säle</h2>
+          <p class="wing-lead" id="halls-lead">Jede Karte öffnet den ruhigen Story-Lese-Saal mit Biografie, Original-Zitat, Zeitstrahl, verknüpften Ereignissen und geprüften Quellen.</p>
+        </div>
+      </div>
+
+      <!-- 4 Exhibition Hall Tabs -->
+      <div class="hall-tabs" role="tablist" aria-label="Ausstellungssaal wählen">
+        <button type="button" role="tab" aria-selected="true" class="hall-tab is-active" data-hall="people">
+          <span>Saal I · Persönlichkeiten</span>
+          <strong class="mono-count">56</strong>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="hall-tab" data-hall="events">
+          <span>Saal II · Momente</span>
+          <strong class="mono-count">50</strong>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="hall-tab hall-tab--memorial" data-hall="memorials">
+          <span>Saal III · Gedenken</span>
+          <strong class="mono-count">30</strong>
+        </button>
+        <button type="button" role="tab" aria-selected="false" class="hall-tab" data-hall="contemporary">
+          <span>Saal IV · Jetztzeit &amp; Podcasts</span>
+          <strong class="mono-count">68</strong>
+        </button>
+      </div>
+
+      <!-- Quiet FSK-0 Memorial Notice (only shown in Memorials hall) -->
+      <div id="memorial-dignity-banner" class="memorial-banner" hidden>
+        <span aria-hidden="true">🕯️</span>
+        <p><strong>Saal des Gedenkens (FSK 0):</strong> Dieser Raum widmet sich schweren Kapiteln der Geschichte — bewusst ruhig, faktenbasiert, ohne reißerische Bilder und im würdevollen Erinnern.</p>
+      </div>
+
+      <!-- Search + Category Filters -->
+      <div class="hall-toolbar">
+        <div class="search-field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <label for="hall-search" class="visually-hidden">Im Saal suchen</label>
+          <input type="search" id="hall-search" placeholder="Name, Thema, Ort, Erfindung oder Jahr suchen …" autocomplete="off" />
+          <button type="button" id="hall-search-clear" class="search-clear" hidden aria-label="Suche leeren">✕</button>
+        </div>
+        <div id="hall-filters" class="chip-group" role="group" aria-label="Kategorie filtern"></div>
+        <p id="hall-status" class="mono-code hall-status" aria-live="polite"></p>
+      </div>
+
+      <!-- Gallery Grid -->
+      <div id="hall-grid" class="exhibit-grid"></div>
+
+      <!-- Progressive Pagination Bar -->
+      <div id="hall-pagination" class="pagination-bar" hidden>
+        <span id="hall-page-meta" class="mono-code"></span>
+        <div class="pagination-bar__btns">
+          <button type="button" id="hall-load-more" class="btn-gold">Weitere laden</button>
+          <button type="button" id="hall-show-all" class="btn-glass">Alle anzeigen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         WING 4: AUDIO-GUIDE (7 Curated DE/EN Tours · 14 Real MP3s)
+         ==================================================================== -->
+    <section id="wing-audio" class="wing" data-wing="audio" hidden aria-labelledby="audio-title">
+      <div class="wing-header">
+        <div>
+          <p class="section-kicker">Raum 04 · 7 Führungen · Deutsch &amp; Englisch</p>
+          <h2 id="audio-title" class="wing-title">Dein Museums-Audio-Guide</h2>
+          <p class="wing-lead">Starte eine geführte Themen-Tour: Die Wiedergabe läuft im schwebenden Audio-Dock unten weiter, während du frei durch den Holo-Zeitstrahl oder das 3D-Kabinett wanderst.</p>
+        </div>
+        <div class="chip-group" role="group" aria-label="Sprache der Audio-Touren">
+          <button type="button" class="chip-btn is-active" data-tour-lang="de">Deutsch (7 Tracks)</button>
+          <button type="button" class="chip-btn" data-tour-lang="en">English (7 Tracks)</button>
+        </div>
+      </div>
+
+      <div id="tours-grid" class="tours-grid"></div>
+    </section>
+
+    <!-- ====================================================================
+         WING 5: INTERAKTIVES MUSEUMS-QUIZ (100 Fragen)
+         ==================================================================== -->
+    <section id="wing-quiz" class="wing" data-wing="quiz" hidden aria-labelledby="quiz-title">
+      <div class="wing-header">
+        <div>
+          <p class="section-kicker">Raum 05 · Spielerisch vertiefen</p>
+          <h2 id="quiz-title" class="wing-title">Das 100-Fragen-Museums-Quiz</h2>
+          <p class="wing-lead">Teste dein Wissen mit Zufallsrunden, 50:50-Joker, Hinweisen und direkten Sprüngen in die passende Geschichte im Museum.</p>
+        </div>
+      </div>
+
+      <div id="quiz-mount" class="quiz-stage"></div>
+    </section>
+
+  </main>
+
+  <!-- Minimal Architectural Footer -->
+  <footer class="museum-footer">
+    <div class="museum-footer__inner">
+      <div>
+        <strong>MuseumBHM</strong> — Das lebendige digitale Museum für Schwarze Geschichte (FSK 0).
+        <p class="footer-note">100 % frei zugänglich · Keine Paywall · Keine Werbung · Kein Tracking · Alle Medien lokal &amp; quellenverifiziert.</p>
+      </div>
+      <div class="footer-links">
+        <button type="button" data-nav="holo">Holo-Zeitstrahl</button>
+        <button type="button" data-nav="studio3d">3D-Kabinett</button>
+        <button type="button" data-nav="halls">Alle Säle</button>
+        <button type="button" data-nav="audio">Audio-Guide</button>
+        <button type="button" data-nav="quiz">Quiz (100)</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Persistent Floating Museum Audio Guide Dock -->
+  <aside id="audio-dock" class="audio-dock" aria-label="Laufende Audio-Führung" hidden>
+    <div class="audio-dock__inner">
+      <button type="button" id="dock-play-btn" class="dock-play" aria-label="Wiedergabe starten oder pausieren">▶</button>
+      <div class="audio-dock__meta">
+        <div class="audio-dock__top">
+          <strong id="dock-title">Audio-Tour</strong>
+          <span id="dock-lang-badge" class="mono-pill">DE</span>
+          <span id="dock-time" class="mono-code">0:00 / 0:00</span>
+        </div>
+        <p id="dock-chapter" class="audio-dock__chapter">Bereit zum Anhören</p>
+        <input type="range" id="dock-seek" min="0" max="100" value="0" class="dock-seek" aria-label="Wiedergabeposition" />
+      </div>
+      <div class="audio-dock__right">
+        <div class="eq-bars" id="dock-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <button type="button" id="dock-close-btn" class="mini-hud-btn" aria-label="Audio-Guide schließen">✕</button>
+      </div>
+    </div>
+    <audio id="museum-audio-el" preload="metadata"></audio>
+  </aside>
+
+  <!-- Immersive Story Reader Modal (<dialog> + View Transition) -->
+  <dialog id="story-dialog" class="story-dialog" aria-labelledby="story-title">
+    <div class="story-sheet">
+      <header class="story-sheet__bar">
+        <span id="story-kicker" class="mono-code">EXPONAT</span>
+        <div class="story-sheet__bar-actions">
+          <button type="button" id="story-prev-btn" class="mini-hud-btn" aria-label="Vorheriges Exponat">← Zurück</button>
+          <button type="button" id="story-next-btn" class="mini-hud-btn" aria-label="Nächstes Exponat">Weiter →</button>
+          <button type="button" id="story-close-btn" class="story-close-btn" aria-label="Lese-Saal schließen">✕</button>
+        </div>
+      </header>
+      <div id="story-body" class="story-body"></div>
+    </div>
+  </dialog>
+
+  <!-- Global Quick Search Modal (Shortcut: /) -->
+  <dialog id="search-dialog" class="search-dialog" aria-label="Gesamtes Museum durchsuchen">
+    <div class="search-modal">
+      <div class="search-modal__top">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="global-search-input" placeholder="Durchsuche alle 180+ Persönlichkeiten, Momente, Gedenken &amp; Stimmen …" autocomplete="off" />
+        <button type="button" id="global-search-close" class="mini-hud-btn" aria-label="Suche schließen">ESC</button>
+      </div>
+      <div id="global-search-results" class="search-modal__results"></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="assets/js/museum-app.js"></script>
+</body>
+</html>
