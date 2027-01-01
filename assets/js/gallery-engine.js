@@ -8,8 +8,9 @@
    ========================================================================== */
 
 import * as THREE from "../vendor/three.module.min.js";
-import { VITRINE_EXHIBITS, createVitrineShowcase } from "./museum-vitrines.js?v=peri-panda-v3";
-import { PeriGuide3D } from "./peri-guide.js?v=peri-panda-v3";
+import { VITRINE_EXHIBITS, createVitrineShowcase } from "./museum-vitrines.js?v=ue5-pbr-v4";
+import { PeriGuide3D } from "./peri-guide.js?v=ue5-pbr-v4";
+import { createMuseumEnvMap } from "./pbr-studio.js?v=ue5-pbr-v4";
 
 /* ---------- Procedural High-Detail Architectural Textures ---------- */
 function makeFloorTexture(style = "oak", repeatY = 14) {
@@ -381,11 +382,14 @@ export class WalkableMuseumEngine {
       antialias: true,
       powerPreference: "high-performance",
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.08;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     this.scene = new THREE.Scene();
+    this.scene.environment = createMuseumEnvMap(this.renderer);
     this.camera = new THREE.PerspectiveCamera(60, 1, 0.1, 180);
     this.eyeY = 1.66;
 
@@ -393,12 +397,25 @@ export class WalkableMuseumEngine {
     this.textureQueue = [];
     this.spotlightWashTex = makeSpotlightWashTexture();
 
-    // Lighting Rig
-    this.hemiLight = new THREE.HemisphereLight(0xfffaf0, 0x7c7162, 1.15);
-    this.dirLight = new THREE.DirectionalLight(0xfff4df, 1.02);
-    this.dirLight.position.set(16, 28, 20);
-    this.fillLight = new THREE.DirectionalLight(0xd9e8ff, 0.48);
-    this.fillLight.position.set(-16, 16, -24);
+    // UE5-Inspired Gallery Lighting Rig + Soft Dynamic Shadows
+    this.hemiLight = new THREE.HemisphereLight(0xfffaf0, 0x7c7162, 0.95);
+    this.dirLight = new THREE.DirectionalLight(0xfff2dc, 1.15);
+    this.dirLight.position.set(10, 18, 12);
+    this.dirLight.castShadow = true;
+    this.dirLight.shadow.mapSize.set(1024, 1024);
+    this.dirLight.shadow.camera.near = 2;
+    this.dirLight.shadow.camera.far = 48;
+    this.dirLight.shadow.camera.left = -16;
+    this.dirLight.shadow.camera.right = 16;
+    this.dirLight.shadow.camera.top = 16;
+    this.dirLight.shadow.camera.bottom = -16;
+    this.dirLight.shadow.bias = -0.0005;
+    this.dirLightTarget = new THREE.Object3D();
+    this.scene.add(this.dirLightTarget);
+    this.dirLight.target = this.dirLightTarget;
+
+    this.fillLight = new THREE.DirectionalLight(0xd9e8ff, 0.45);
+    this.fillLight.position.set(-14, 14, -20);
     this.scene.add(this.hemiLight, this.dirLight, this.fillLight);
 
     this.museumGroup = new THREE.Group();
@@ -769,6 +786,7 @@ export class WalkableMuseumEngine {
       );
       floor.rotation.x = -Math.PI / 2;
       floor.position.set(0, 0, zMid);
+      floor.receiveShadow = true;
       hallGroup.add(floor);
       this.floorMeshes.push(floor);
 
@@ -1544,6 +1562,10 @@ export class WalkableMuseumEngine {
     if (this._frameCount % 6 === 0) {
       this.updateHallVisibility();
       this.hydrateNearbyExhibits(2);
+      if (this.dirLightTarget) {
+        this.dirLightTarget.position.set(this.pos.x, 0, this.pos.z - 2);
+        this.dirLight.position.set(this.pos.x + 8, 16, this.pos.z + 9);
+      }
     }
     this.processTextureQueue();
 

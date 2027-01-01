@@ -2,9 +2,9 @@
    MuseumBHM 3D — Unified 4-Hall Museum + 3D Peri Mascot Guide Controller
    ========================================================================== */
 
-import { WalkableMuseumEngine } from "./gallery-engine.js?v=peri-panda-v3";
-import { VITRINE_EXHIBITS } from "./museum-vitrines.js?v=peri-panda-v3";
-import { MuseumSoundscape } from "./museum-sound.js?v=peri-panda-v3";
+import { WalkableMuseumEngine } from "./gallery-engine.js?v=ue5-pbr-v4";
+import { VITRINE_EXHIBITS } from "./museum-vitrines.js?v=ue5-pbr-v4";
+import { MuseumSoundscape } from "./museum-sound.js?v=ue5-pbr-v4";
 
 const LANGUAGES = [
   { code: "de", native: "Deutsch", short: "DE", dir: "ltr" },
