@@ -1145,10 +1145,11 @@ function initAudioGuide() {
   });
   audio.addEventListener("timeupdate", () => {
     const cur = audio.currentTime || 0;
-    const dur = audio.duration || 0;
+    const tour = state.data.tours.find((t) => t.id === state.activeTourId);
+    const knownDur = state.tourLang === "en" ? tour?.durationEn : tour?.durationDe;
+    const dur = (audio.duration && Number.isFinite(audio.duration) ? audio.duration : knownDur) || 0;
     timeEl.textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
     if (dur > 0) seek.value = String((cur / dur) * 100);
-    const tour = state.data.tours.find((t) => t.id === state.activeTourId);
     const segs = state.tourLang === "en" ? tour?.segmentsEn : tour?.segmentsDe;
     if (segs?.length) {
       const seg = segs.find((s) => cur >= s.start && cur <= s.end) || segs[0];
@@ -1460,16 +1461,45 @@ function initLanguageSwitcher() {
       b.setAttribute("aria-checked", String(act));
     });
 
-    let dict = null;
+    const EN_CORE_UI = {
+      "Digitales Museum": "Digital Museum",
+      "Atrium": "Atrium",
+      "Holo-Zeitstrahl": "Holo-Timeline",
+      "3D-Kabinett": "3D Cabinet",
+      "Säle": "Halls",
+      "Audio-Guide": "Audio Guide",
+      "Holo-Zeitstrahl betreten": "Enter Holo-Timeline",
+      "3D-Artefakte & Globus": "3D Artifacts & Globe",
+      "Audio-Guide starten": "Start Audio Guide",
+      "Persönlichkeiten": "Personalities",
+      "Momente": "Moments",
+      "Gedenken": "Memorials",
+      "Jetztzeit": "Today",
+      "Wähle deinen Rundgang": "Choose Your Exhibition Path",
+      "Architektur des Museums": "Museum Architecture",
+      "Kuratorische Auswahl": "Curator's Selection",
+      "Vier Begegnungen für den Anfang": "Four Encounters to Begin With",
+      "Der Holo-Zeitstrahl": "The Holo-Timeline",
+      "3D-Modelle & 3D-Weltkarte": "3D Models & 3D World Map",
+      "Die Ausstellungs-Säle": "The Exhibition Halls",
+      "Dein Museums-Audio-Guide": "Your Museum Audio Guide",
+      "Das 100-Fragen-Museums-Quiz": "The 100-Question Museum Quiz",
+      "Geprüfte Quellen": "Verified Sources",
+      "Geschichte lesen": "Read Story",
+      "Geschichte öffnen →": "Open Story →",
+    };
+
+    let dict = meta.code === "en" ? { ...EN_CORE_UI } : null;
     if (meta.code !== "de") {
       if (state.i18nCache.has(meta.code)) {
-        dict = state.i18nCache.get(meta.code);
+        dict = { ...(dict || {}), ...state.i18nCache.get(meta.code) };
       } else {
         try {
           const r = await fetch(`assets/i18n/${meta.code}.json`);
           if (r.ok) {
-            dict = await r.json();
-            state.i18nCache.set(meta.code, dict);
+            const fetched = await r.json();
+            state.i18nCache.set(meta.code, fetched);
+            dict = { ...(dict || {}), ...fetched };
           }
         } catch {}
       }
