@@ -1,10 +1,9 @@
 /* ==========================================================================
-   MuseumBHM 3D — Authentic Walkable Museum Controller
-   4 Exhibition Halls · 2-Step Painting -> Info-Tafel -> Split Overlay
-   Walkable 3D Audio-Guide Companion + Museum Soundscape · 18 Languages
+   MuseumBHM 3D — Unified 4-Hall Museum + 3D Peri Mascot Guide Controller
    ========================================================================== */
 
 import { WalkableMuseumEngine } from "./gallery-engine.js";
+import { VITRINE_EXHIBITS } from "./museum-vitrines.js";
 import { MuseumSoundscape } from "./museum-sound.js";
 
 const LANGUAGES = [
@@ -41,15 +40,7 @@ const EN_SPATIAL_UI = {
   "Vernissage": "Evening",
   "Nacht": "Night",
   "Infotafel": "Info Plaque",
-  "3D-Museum betreten": "Enter 3D Museum",
-  "Mit Audio-Guide starten": "Start Guided Audio Tour",
-  "1. Klick auf Bild": "1. Click Artwork",
-  "Direkt davor treten": "Step Right Up",
-  "2. Klick auf Infotafel": "2. Click Info Plaque",
-  "Overlay mit Text & Quellen": "Overlay with Story & Sources",
-  "Klick auf Boden": "Click Floor",
-  "Frei durch den Saal gehen": "Walk Freely in the Hall",
-  "Mit Guide zu jeder Person": "Guide Walks You to Each Person",
+  "Frei durch alle 4 Säle gehen": "Walk Freely Through All 4 Halls",
   "Grundriss": "Floorplan",
   "Geprüfte Quellen": "Verified Sources",
   "Die Geschichte": "The Story",
@@ -71,6 +62,8 @@ const SPACE_LABELS_EN = {
   jetztzeit: "HALL IV · TODAY PAVILION",
 };
 
+const TOUR_ICONS = ["🚦", "🚌", "🎻", "🧭", "🎙️", "🎸", "🚀"];
+
 const LIGHTING_ORDER = [
   { id: "daylight", label: "Tageslicht", icon: "☀️" },
   { id: "vernissage", label: "Vernissage", icon: "🕯️" },
@@ -79,19 +72,17 @@ const LIGHTING_ORDER = [
 
 const state = {
   data: null,
+  periTours: [],
   engine: null,
   sound: new MuseumSoundscape(),
   byId: new Map(),
-  bySlug: new Map(),
   space: "people",
   lightIdx: 0,
-  // Audio Guide Walkthrough State
-  tourLang: "de",
+  // Peri Audio Guide State
   activeTourId: null,
   followGuide: true,
-  lastGuideSlug: null,
+  lastTargetId: null,
   currentAudioItem: null,
-  // Toast timer
   toastTimer: null,
   // Quiz
   quizPool: [],
@@ -106,7 +97,7 @@ const state = {
 };
 
 function getSpaceLabel(spaceId) {
-  return (state.lang === "en" ? SPACE_LABELS_EN : SPACE_LABELS_DE)[spaceId] || "GALERIE";
+  return (state.lang === "en" ? SPACE_LABELS_EN : SPACE_LABELS_DE)[spaceId] || "MUSEUM";
 }
 
 function getLightingLabel(preset) {
@@ -142,9 +133,7 @@ function showVisitorToast(msg, durationMs = 4200) {
   t.textContent = msg;
   t.hidden = false;
   if (state.toastTimer) clearTimeout(state.toastTimer);
-  state.toastTimer = setTimeout(() => {
-    t.hidden = true;
-  }, durationMs);
+  state.toastTimer = setTimeout(() => { t.hidden = true; }, durationMs);
 }
 
 function syncLightingButton() {
@@ -156,25 +145,31 @@ function syncLightingButton() {
   if (labelEl) labelEl.textContent = getLightingLabel(preset);
 }
 
-function spaceForItem(item) {
-  if (!item) return "people";
-  if (item.type === "person") return "people";
-  if (item.type === "event") return "events";
-  if (item.type === "memorial") return "memorials";
-  return "jetztzeit";
+function syncActiveHallUI(hallId) {
+  state.space = hallId;
+  document.querySelectorAll(".space-tab").forEach((b) => {
+    const act = b.dataset.space === hallId;
+    b.classList.toggle("is-active", act);
+    b.setAttribute("aria-selected", String(act));
+  });
+  const ml = document.getElementById("minimap-room-label");
+  if (ml) ml.textContent = getSpaceLabel(hallId);
 }
 
-/* ---------- Boot 3D MuseumBHM ---------- */
+/* ---------- Boot Unified 4-Hall 3D Museum ---------- */
 async function boot() {
-  const res = await fetch("data/museum-data.json");
-  const data = await res.json();
+  const [resData, resTours] = await Promise.all([
+    fetch("data/museum-data.json"),
+    fetch("data/peri-tours.json"),
+  ]);
+  const data = await resData.json();
+  const periTours = resTours.ok ? await resTours.json() : [];
   state.data = data;
+  state.periTours = periTours;
 
-  const all = [...data.people, ...data.events, ...data.memorials, ...data.jetztzeit];
+  const all = [...data.people, ...data.events, ...data.memorials, ...data.jetztzeit, ...VITRINE_EXHIBITS];
   for (const item of all) {
     state.byId.set(item.id, item);
-    const slug = item.id.includes(":") ? item.id.split(":", 2)[1] : item.id;
-    state.bySlug.set(slug, item);
   }
 
   const hoverPill = document.getElementById("hover-pill");
@@ -184,17 +179,12 @@ async function boot() {
     document.getElementById("minimap-canvas"),
     {
       onHoverExhibit: (ex, hitKind, mx, my) => {
-        if (!ex) {
-          hoverPill.hidden = true;
-          return;
-        }
+        if (!ex) { hoverPill.hidden = true; return; }
         const name = ex.name || ex.title;
         if (hitKind === "plaque") {
-          hoverPill.textContent =
-            state.lang === "en" ? `ℹ Open Info Plaque: ${name}` : `ℹ Infotafel öffnen: ${name}`;
+          hoverPill.textContent = state.lang === "en" ? `ℹ Open Info Plaque: ${name}` : `ℹ Infotafel öffnen: ${name}`;
         } else {
-          hoverPill.textContent =
-            state.lang === "en" ? `Step in front of: ${name}` : `Vortreten zu: ${name}`;
+          hoverPill.textContent = state.lang === "en" ? `Step in front of: ${name}` : `Vortreten zu: ${name}`;
         }
         hoverPill.style.left = `${mx}px`;
         hoverPill.style.top = `${my}px`;
@@ -202,56 +192,63 @@ async function boot() {
       },
       onStepToExhibit: (ex) => {
         const name = ex.name || ex.title;
-        const msg =
-          state.lang === "en"
-            ? `Standing before ${name} — click the Info Plaque on the right for the full story & sources.`
-            : `Du stehst vor ${name} — klicke rechts auf die Infotafel für die vollständige Geschichte & Quellen.`;
+        const msg = state.lang === "en"
+          ? `Standing before ${name} — click the Info Plaque for the full story & sources.`
+          : `Du stehst vor ${name} — klicke auf die Infotafel für die vollständige Geschichte & Quellen.`;
         showVisitorToast(msg);
       },
       onOpenExhibit: (ex) => openExhibitOverlay(ex),
+      onHallChange: (hallId) => {
+        syncActiveHallUI(hallId);
+        showVisitorToast(`Du betrittst ${getSpaceLabel(hallId)}`, 2800);
+      },
       onStopChange: (idx, total, ex) => {
         const stopWord = state.lang === "en" ? "STOP" : "STOPP";
         document.getElementById("sp-counter").textContent =
           `${stopWord} ${String(idx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")} · ${getSpaceLabel(state.space)}`;
         document.getElementById("sp-title").textContent = ex.name || ex.title;
       },
-      onWalkStep: (dist, floorStyle) => {
-        state.sound.onWalkDistance(dist, floorStyle);
-      },
+      onWalkStep: (dist, floorStyle) => state.sound.onWalkDistance(dist, floorStyle),
     }
   );
 
-  loadSpace("people");
+  // Build ALL 4 connected halls + 7 live 3D Glass Vitrines in one unified walkable museum!
+  state.engine.buildUnifiedMuseum(data);
+  syncActiveHallUI("people");
+  syncLightingButton();
+
+  renderEntryTourGrid();
   initControls();
   initAudioDock();
   initLanguages();
 }
 
-function loadSpace(spaceId, keepOverlay = false) {
-  state.space = spaceId;
-  document.querySelectorAll(".space-tab").forEach((b) => {
-    const act = b.dataset.space === spaceId;
-    b.classList.toggle("is-active", act);
-    b.setAttribute("aria-selected", String(act));
+/* ---------- Start Screen: Direct Peri Guided Tour Picker ---------- */
+function renderEntryTourGrid() {
+  const grid = document.getElementById("entry-tour-grid");
+  const curtain = document.getElementById("entry-curtain");
+  if (!grid) return;
+  grid.textContent = "";
+
+  state.periTours.forEach((tour, idx) => {
+    const icon = TOUR_ICONS[idx] || "🎧";
+    grid.appendChild(
+      el("button", {
+        type: "button",
+        class: "entry-tour-btn",
+        onclick: () => {
+          curtain.classList.add("is-hidden");
+          startPeriTour(tour.id);
+        },
+      }, [
+        el("strong", { text: `${icon} Tour ${tour.num}: ${tour.title}` }),
+        el("small", { text: `${tour.subtitle} · ${fmtTime(tour.duration)}` }),
+      ])
+    );
   });
-  document.getElementById("minimap-room-label").textContent = getSpaceLabel(spaceId);
-  if (!keepOverlay) closeExhibitOverlay();
-
-  const items =
-    spaceId === "people"
-      ? state.data.people
-      : spaceId === "events"
-      ? state.data.events
-      : spaceId === "memorials"
-      ? state.data.memorials
-      : state.data.jetztzeit;
-
-  state.engine.buildExhibitionSpace(spaceId, items);
-  syncLightingButton();
-  document.getElementById("sp-play").textContent = "▶";
 }
 
-/* ---------- SPLIT-SCREEN MUSEUM EXHIBIT OVERLAY (Image Left · Curated Info Right) ---------- */
+/* ---------- SPLIT-SCREEN MUSEUM EXHIBIT OVERLAY ---------- */
 function openExhibitOverlay(item) {
   if (!item) return;
   const overlay = document.getElementById("exhibit-overlay");
@@ -266,28 +263,23 @@ function openExhibitOverlay(item) {
   kicker.textContent = `${(item.category || item.region || "EXPONAT").toUpperCase()}${dates ? ` · ${dates}` : ""}`;
   caption.textContent = item.subtitle || item.role || item.location || title;
 
-  // Left Framed Artwork Panel
   mediaWrap.textContent = "";
   if (imgSrc) {
     mediaWrap.appendChild(el("img", { id: "ov-photo", class: "exhibit-photo", src: imgSrc, alt: title }));
   } else {
-    const words = String(title).replace(/\b(Dr\.|Prof\.|Mag\.)\s*/gi, "").trim().split(/[\s-]+/);
-    const init = words.length >= 2 ? (words[0][0] + words[words.length - 1][0]).toUpperCase() : title.slice(0, 2).toUpperCase();
+    const badgeTxt = item.type === "vitrine" ? "3D" : String(title).slice(0, 2).toUpperCase();
     mediaWrap.appendChild(
       el("div", { class: "exhibit-mono-fallback" }, [
-        el("div", { class: "exhibit-mono-circle", text: init }),
-        el("strong", { text: title, style: "font-family:var(--font-serif);font-size:1.25rem;" }),
+        el("div", { class: "exhibit-mono-circle", text: badgeTxt }),
+        el("strong", { text: title, style: "font-family:var(--font-serif);font-size:1.2rem;" }),
         el("span", { text: dates, style: "font-family:var(--font-mono);font-size:0.78rem;color:var(--gold);" }),
       ])
     );
   }
 
-  // Right Curated Museum Info Panel
   body.textContent = "";
   body.appendChild(el("h2", { id: "ov-title", class: "drawer-title", text: title }));
-  if (item.subtitle || item.role) {
-    body.appendChild(el("p", { class: "drawer-sub", text: item.subtitle || item.role }));
-  }
+  if (item.subtitle || item.role) body.appendChild(el("p", { class: "drawer-sub", text: item.subtitle || item.role }));
 
   if (item.quote?.text) {
     body.appendChild(
@@ -300,9 +292,7 @@ function openExhibitOverlay(item) {
 
   const addSec = (heading, text) => {
     if (!text) return;
-    body.appendChild(
-      el("section", { class: "drawer-sec" }, [el("h4", { text: heading }), el("p", { text })])
-    );
+    body.appendChild(el("section", { class: "drawer-sec" }, [el("h4", { text: heading }), el("p", { text })]));
   };
 
   addSec("Die Geschichte", item.bio || item.narrative || item.summary);
@@ -315,13 +305,9 @@ function openExhibitOverlay(item) {
     body.appendChild(
       el("section", { class: "drawer-sec" }, [
         el("h4", { text: "Meilensteine" }),
-        el(
-          "div",
-          { class: "drawer-tl" },
-          item.timeline.map((t) =>
-            el("div", {}, [t.year ? el("strong", { text: t.year }) : null, el("span", { text: t.text })])
-          )
-        ),
+        el("div", { class: "drawer-tl" }, item.timeline.map((t) =>
+          el("div", {}, [t.year ? el("strong", { text: t.year }) : null, el("span", { text: t.text })])
+        )),
       ])
     );
   }
@@ -331,16 +317,11 @@ function openExhibitOverlay(item) {
     body.appendChild(
       el("section", { class: "drawer-sec" }, [
         el("h4", { text: item.type === "jetztzeit" ? "Werke & Meilensteine" : "Wichtige Fakten" }),
-        el(
-          "div",
-          { class: "drawer-tl" },
-          arr.map((f) => el("div", { text: `• ${f}` }))
-        ),
+        el("div", { class: "drawer-tl" }, arr.map((f) => el("div", { text: `• ${f}` }))),
       ])
     );
   }
 
-  // Linked Exhibit Jump (walks visitor directly to that artwork in 3D!)
   const relIds = [
     ...(item.relatedId ? [item.relatedId] : []),
     ...(item.relatedEvents || []).map((s) => `event:${s}`),
@@ -351,21 +332,14 @@ function openExhibitOverlay(item) {
     body.appendChild(
       el("section", { class: "drawer-sec" }, [
         el("h4", { text: "Verknüpfte Stationen" }),
-        el(
-          "div",
-          { class: "drawer-links" },
-          relObjs.map((r) =>
-            el("button", {
-              type: "button",
-              class: "drawer-chip",
-              text: `${r.name || r.title} →`,
-              onclick: () => {
-                closeExhibitOverlay();
-                jumpToExhibitIn3D(r, false);
-              },
-            })
-          )
-        ),
+        el("div", { class: "drawer-links" }, relObjs.map((r) =>
+          el("button", {
+            type: "button",
+            class: "drawer-chip",
+            text: `${r.name || r.title} →`,
+            onclick: () => { closeExhibitOverlay(); jumpToExhibitIn3D(r, false); },
+          })
+        )),
       ])
     );
   }
@@ -374,25 +348,17 @@ function openExhibitOverlay(item) {
     body.appendChild(
       el("section", { class: "drawer-sec" }, [
         el("h4", { text: "Geprüfte Quellen" }),
-        el(
-          "div",
-          { class: "drawer-links" },
-          item.sources.map((s) =>
-            el("a", {
-              class: "drawer-chip",
-              href: s.url,
-              target: "_blank",
-              rel: "noopener noreferrer",
-              text: `${s.label} ↗`,
-            })
-          )
-        ),
+        el("div", { class: "drawer-links" }, item.sources.map((s) =>
+          el("a", { class: "drawer-chip", href: s.url, target: "_blank", rel: "noopener noreferrer", text: `${s.label} ↗` })
+        )),
       ])
     );
   }
 
   overlay.hidden = false;
   body.scrollTop = 0;
+  const card = overlay.querySelector(".exhibit-card");
+  if (card) card.scrollTop = 0;
 }
 
 function closeExhibitOverlay() {
@@ -402,54 +368,41 @@ function closeExhibitOverlay() {
 
 function jumpToExhibitIn3D(item, openOverlay = false) {
   if (!item) return;
-  const targetSpace = spaceForItem(item);
-  if (state.space !== targetSpace) {
-    loadSpace(targetSpace, openOverlay);
-  }
   state.engine.glideToExhibitId(item.id, openOverlay);
   if (!openOverlay) {
-    showVisitorToast(
-      `Du stehst vor ${item.name || item.title} — klicke rechts auf die Infotafel für die volle Geschichte.`
-    );
+    showVisitorToast(`Du stehst vor ${item.name || item.title} — klicke auf die Infotafel für die volle Geschichte.`);
   }
 }
 
-/* ---------- Top & Bottom HUD Controls ---------- */
+/* ---------- HUD Controls ---------- */
 function initControls() {
   const curtain = document.getElementById("entry-curtain");
   document.getElementById("enter-free-btn")?.addEventListener("click", () => {
     curtain.classList.add("is-hidden");
   });
-  document.getElementById("enter-audio-btn")?.addEventListener("click", () => {
-    curtain.classList.add("is-hidden");
-    openAudioModal();
+
+  document.getElementById("btn-home-reset")?.addEventListener("click", () => {
+    state.engine.walkToHall("people");
   });
 
-  document.getElementById("btn-home-reset")?.addEventListener("click", () => loadSpace(state.space));
-
+  // Smoothly walk straight into any of the 4 connected halls!
   document.querySelectorAll(".space-tab").forEach((btn) => {
-    btn.addEventListener("click", () => loadSpace(btn.dataset.space));
+    btn.addEventListener("click", () => {
+      syncActiveHallUI(btn.dataset.space);
+      state.engine.walkToHall(btn.dataset.space);
+    });
   });
 
-  // Walk Pad (hold to walk/turn smoothly on mouse & touch)
   document.querySelectorAll(".walk-btn").forEach((btn) => {
     const dir = btn.dataset.move;
-    const start = (e) => {
-      e.preventDefault();
-      state.engine.padMove = dir;
-      state.engine.targetPos = null;
-      state.engine.guidedPlaying = false;
-    };
-    const stop = () => {
-      if (state.engine.padMove === dir) state.engine.padMove = null;
-    };
+    const start = (e) => { e.preventDefault(); state.engine.padMove = dir; state.engine.targetPos = null; state.engine.guidedPlaying = false; };
+    const stop = () => { if (state.engine.padMove === dir) state.engine.padMove = null; };
     btn.addEventListener("pointerdown", start);
     btn.addEventListener("pointerup", stop);
     btn.addEventListener("pointerleave", stop);
     btn.addEventListener("pointercancel", stop);
   });
 
-  // Story Path Bar
   document.getElementById("sp-prev")?.addEventListener("click", () => {
     state.engine.guidedPlaying = false;
     document.getElementById("sp-play").textContent = "▶";
@@ -469,20 +422,12 @@ function initControls() {
     if (st) openExhibitOverlay(st.exhibit);
   });
 
-  // Split-Screen Exhibit Overlay Controls
   const overlay = document.getElementById("exhibit-overlay");
   document.getElementById("ov-close")?.addEventListener("click", closeExhibitOverlay);
-  overlay?.addEventListener("click", (e) => {
-    if (e.target === overlay) closeExhibitOverlay();
-  });
-  document.getElementById("ov-prev")?.addEventListener("click", () => {
-    state.engine.glideToStop(state.engine.currentStopIdx - 1, true);
-  });
-  document.getElementById("ov-next")?.addEventListener("click", () => {
-    state.engine.glideToStop(state.engine.currentStopIdx + 1, true);
-  });
+  overlay?.addEventListener("click", (e) => { if (e.target === overlay) closeExhibitOverlay(); });
+  document.getElementById("ov-prev")?.addEventListener("click", () => state.engine.glideToStop(state.engine.currentStopIdx - 1, true));
+  document.getElementById("ov-next")?.addEventListener("click", () => state.engine.glideToStop(state.engine.currentStopIdx + 1, true));
 
-  // Lighting Environment Switcher (Daylight / Vernissage / Obsidian Night)
   document.getElementById("btn-lighting")?.addEventListener("click", () => {
     state.lightIdx = (state.lightIdx + 1) % LIGHTING_ORDER.length;
     const preset = LIGHTING_ORDER[state.lightIdx];
@@ -490,7 +435,6 @@ function initControls() {
     syncLightingButton();
   });
 
-  // Modals: Search, Audio Guide, Podcasts, Quiz, Help
   document.getElementById("btn-search")?.addEventListener("click", openSearchModal);
   document.getElementById("btn-audio-menu")?.addEventListener("click", openAudioModal);
   document.getElementById("btn-podcasts")?.addEventListener("click", openPodcastsModal);
@@ -499,18 +443,14 @@ function initControls() {
 
   const modal = document.getElementById("modal-panel");
   document.getElementById("modal-close")?.addEventListener("click", () => modal.close());
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) modal.close();
-  });
+  modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) {
       e.preventDefault();
       openSearchModal();
     }
-    if (e.key === "Escape") {
-      closeExhibitOverlay();
-    }
+    if (e.key === "Escape") closeExhibitOverlay();
   });
 }
 
@@ -523,17 +463,17 @@ function openModal(title, renderFn) {
   if (!modal.open) modal.showModal();
 }
 
-/* ---------- Modal 1: Search & Walk-To Exhibit in 3D ---------- */
+/* ---------- Modal 1: Search & Walk-To Exhibit or 3D Vitrine ---------- */
 function openSearchModal() {
-  openModal("Exponat suchen & im Museum hingehen", (box, modal) => {
+  openModal("Exponat oder 3D-Vitrine suchen", (box, modal) => {
     const inp = el("input", {
       type: "search",
       class: "modal-search-input",
-      placeholder: "Suche nach Rosa Parks, Timbuktu, Wien, GPS, Nina Simone …",
+      placeholder: "Suche nach Bus 2857, Rosa Parks, Space Shuttle, Wien, Ampel …",
     });
     const list = el("div", { class: "modal-list" });
+    const pool = [...VITRINE_EXHIBITS, ...state.data.people, ...state.data.events, ...state.data.memorials, ...state.data.jetztzeit];
 
-    const pool = [...state.data.people, ...state.data.events, ...state.data.memorials, ...state.data.jetztzeit];
     const render = (q) => {
       list.textContent = "";
       const toks = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -547,24 +487,17 @@ function openSearchModal() {
 
       hits.forEach((item) => {
         list.appendChild(
-          el(
-            "button",
-            {
-              type: "button",
-              class: "modal-row",
-              onclick: () => {
-                modal.close();
-                jumpToExhibitIn3D(item, false);
-              },
-            },
-            [
-              el("div", {}, [
-                el("strong", { text: item.name || item.title }),
-                el("small", { text: item.subtitle || item.role || item.location || "" }),
-              ]),
-              el("span", { class: "drawer-chip", text: "Hingehen →" }),
-            ]
-          )
+          el("button", {
+            type: "button",
+            class: "modal-row",
+            onclick: () => { modal.close(); jumpToExhibitIn3D(item, false); },
+          }, [
+            el("div", {}, [
+              el("strong", { text: item.name || item.title }),
+              el("small", { text: item.subtitle || item.role || item.location || "" }),
+            ]),
+            el("span", { class: "drawer-chip", text: "Hingehen →" }),
+          ])
         );
       });
     };
@@ -576,91 +509,46 @@ function openSearchModal() {
   });
 }
 
-/* ---------- Modal 2: Expanded Walkable Museum Audio Guide (7 DE/EN Tours) ---------- */
+/* ---------- Modal 2: 7 New Peri-Guided Audio Tours with 3D Vitrines ---------- */
 function openAudioModal() {
-  openModal("Museums-Audio-Guide · Geführter Rundgang", (box, modal) => {
+  openModal("Geführte 3D-Touren mit Guide Peri", (box, modal) => {
     box.appendChild(
       el("p", {
         style: "margin:0;font-size:0.86rem;color:var(--text-soft);line-height:1.55;",
-        text: "Wähle eine Audio-Führung: Dein persönlicher 3D-Guide geht mit dir durch die Ausstellungssäle direkt vor jedes besprochene Bild und wechselt bei Bedarf automatisch den Saal.",
+        text: "Unser 3D-Maskottchen Peri geht persönlich mit dir durch alle verbundenen Säle, erklärt dir die Bilder und zeigt dir live die passende 3D-Glasvitrine jeder Tour!",
       })
     );
 
-    const langRow = el("div", { class: "drawer-links" }, [
-      el("button", {
-        type: "button",
-        class: "drawer-chip",
-        style: state.tourLang === "de" ? "border-color:var(--gold);color:var(--gold);" : "",
-        text: "Deutsch (7 Führungen)",
-        onclick: () => {
-          state.tourLang = "de";
-          openAudioModal();
-        },
-      }),
-      el("button", {
-        type: "button",
-        class: "drawer-chip",
-        style: state.tourLang === "en" ? "border-color:var(--gold);color:var(--gold);" : "",
-        text: "English (7 Tours)",
-        onclick: () => {
-          state.tourLang = "en";
-          openAudioModal();
-        },
-      }),
+    const optRow = el("div", { class: "drawer-links" }, [
       el("button", {
         type: "button",
         class: "drawer-chip",
         style: state.sound.enabled ? "border-color:var(--cyan);color:var(--cyan);" : "",
         text: state.sound.enabled ? "🏛️ Museums-Raumklang: AN" : "🏛️ Museums-Raumklang: AUS",
-        onclick: () => {
-          state.sound.toggle();
-          syncAmbienceButton();
-          openAudioModal();
-        },
+        onclick: () => { state.sound.toggle(); syncAmbienceButton(); openAudioModal(); },
       }),
     ]);
 
     const list = el("div", { class: "modal-list" });
-    state.data.tours.forEach((t, i) => {
-      const dur = state.tourLang === "en" ? t.durationEn : t.durationDe;
-      const segs = (state.tourLang === "en" ? t.segmentsEn : t.segmentsDe) || [];
-      const stopLabels = segs
-        .filter((s) => s.stationSlug)
-        .slice(0, 4)
-        .map((s) => s.label)
-        .join(" → ");
-      const stopCount = segs.filter((s) => s.stationSlug).length;
-
+    state.periTours.forEach((t, i) => {
+      const icon = TOUR_ICONS[i] || "🎧";
+      const stopNames = t.segments.map((s) => s.label).join(" → ");
       list.appendChild(
-        el(
-          "button",
-          {
-            type: "button",
-            class: "modal-row",
-            onclick: () => {
-              startAudioTour(t.id, state.tourLang);
-              modal.close();
-            },
-          },
-          [
-            el("div", {}, [
-              el("strong", { text: `Führung 0${i + 1}: ${t.title}` }),
-              el("small", {
-                text: `${stopCount} Stationen im Museum · ${fmtTime(dur)} — ${stopLabels}${stopCount > 4 ? " …" : ""}`,
-              }),
-            ]),
-            el("span", { class: "drawer-chip", text: "🎧 Mit Guide starten" }),
-          ]
-        )
+        el("button", {
+          type: "button",
+          class: "modal-row",
+          onclick: () => { startPeriTour(t.id); modal.close(); },
+        }, [
+          el("div", {}, [
+            el("strong", { text: `${icon} Tour ${t.num}: ${t.title}` }),
+            el("small", { text: `${t.segments.length} Stationen · ${fmtTime(t.duration)} — ${stopNames}` }),
+          ]),
+          el("span", { class: "drawer-chip", text: "Mit Peri starten" }),
+        ])
       );
     });
-    box.append(langRow, list);
+    box.append(optRow, list);
   });
-}
-
-function getTourSegments(tour, lang) {
-  if (!tour) return [];
-  return (lang === "en" ? tour.segmentsEn : tour.segmentsDe) || tour.segmentsDe || [];
 }
 
 function syncAmbienceButton() {
@@ -674,100 +562,105 @@ function syncFollowButton() {
   const btn = document.getElementById("ap-follow-btn");
   if (!btn) return;
   btn.classList.toggle("is-on", state.followGuide);
-  btn.textContent = state.followGuide ? "🚶 Mitgehen: AN" : "🚶 Mitgehen: AUS";
+  btn.textContent = state.followGuide ? "🚶 Mit Peri gehen: AN" : "🚶 Mit Peri gehen: AUS";
 }
 
-function renderAudioTourStations(tour, activeSlug = null) {
+function renderPeriTourStations(tour, activeTargetId = null) {
   const bar = document.getElementById("ap-stations");
   if (!bar) return;
-  bar.textContent = "";
-  const segs = getTourSegments(tour, state.tourLang).filter((s) => s.stationSlug);
   const audio = document.getElementById("spatial-audio");
 
-  segs.forEach((seg, idx) => {
-    const isAct = seg.stationSlug === activeSlug;
+  // Reuse existing buttons when showing the same tour so clicks never hit detached DOM nodes
+  if (bar.dataset.tourId === tour.id && bar.children.length === tour.segments.length) {
+    Array.from(bar.children).forEach((btn, idx) => {
+      const seg = tour.segments[idx];
+      btn.classList.toggle("is-active", seg.targetId === activeTargetId);
+    });
+    return;
+  }
+
+  bar.dataset.tourId = tour.id;
+  bar.textContent = "";
+
+  tour.segments.forEach((seg, idx) => {
+    const isAct = seg.targetId === activeTargetId;
     bar.appendChild(
       el("button", {
         type: "button",
         class: `ap-stop-chip${isAct ? " is-active" : ""}`,
         text: `${idx + 1}. ${seg.label}`,
         onclick: () => {
+          state.manualJumpTarget = seg.targetId;
+          state.manualJumpExpectedStart = seg.start || 0;
           if (audio) {
-            audio.currentTime = Math.max(0, (seg.start || 0) + 0.05);
+            const targetTime = Math.max(0, (seg.start || 0) + 0.05);
+            try {
+              if (audio.seekable && audio.seekable.length > 0 && audio.seekable.end(0) >= targetTime) {
+                audio.currentTime = targetTime;
+              }
+            } catch {
+              /* ignore if media not seekable yet */
+            }
             if (audio.paused) audio.play().catch(() => {});
           }
-          walkGuideToSlug(seg.stationSlug, seg.label, idx + 1, segs.length, true);
+          walkPeriToTarget(seg.targetId, seg.label, idx + 1, tour.segments.length, true);
         },
       })
     );
   });
 }
 
-function walkGuideToSlug(slug, label, stepNum, totalSteps, forceWalk = false) {
-  if (!slug) return;
-  const item = state.bySlug.get(slug);
+function walkPeriToTarget(targetId, label, stepNum, totalSteps, forceWalk = false) {
+  if (!targetId) return;
+  const item = state.byId.get(targetId);
   if (!item) return;
 
   state.currentAudioItem = item;
-  state.lastGuideSlug = slug;
+  state.lastTargetId = targetId;
 
-  const tour = state.data.tours.find((t) => t.id === state.activeTourId);
-  if (tour) renderAudioTourStations(tour, slug);
+  const chEl = document.getElementById("ap-chapter");
+  if (chEl) chEl.textContent = `Station ${stepNum}/${totalSteps}: ${label}`;
+
+  const tour = state.periTours.find((t) => t.id === state.activeTourId);
+  if (tour) renderPeriTourStations(tour, targetId);
 
   const shouldWalk = forceWalk || state.followGuide;
-  if (shouldWalk) {
-    const targetSpace = spaceForItem(item);
-    if (state.space !== targetSpace) {
-      loadSpace(targetSpace, false);
-    }
-    state.engine.setGuideTargetByExhibitId(item.id, true);
-    state.sound.playStationChime();
-    showVisitorToast(
-      `🎧 Guide führt dich zu Station ${stepNum}/${totalSteps}: ${item.name || item.title} (${getSpaceLabel(targetSpace)})`,
-      4200
-    );
-  }
+  state.engine.setPeriTargetByExhibitId(targetId, shouldWalk);
+  state.sound.playStationChime();
+  showVisitorToast(`🎧 Peri führt dich zu Station ${stepNum}/${totalSteps}: ${label}`, 4000);
 }
 
-function startAudioTour(tourId, lang = "de") {
-  const tour = state.data.tours.find((t) => t.id === tourId);
+function startPeriTour(tourId) {
+  const tour = state.periTours.find((t) => t.id === tourId);
   if (!tour) return;
-  const src = lang === "en" ? tour.audioEn : tour.audioDe;
-  if (!src) return;
 
   state.activeTourId = tourId;
-  state.tourLang = lang;
-  state.lastGuideSlug = null;
+  state.lastTargetId = null;
   state.currentAudioItem = null;
+  state.manualJumpTarget = null;
+  state.manualJumpExpectedStart = 0;
 
   const pill = document.getElementById("audio-pill");
   const audio = document.getElementById("spatial-audio");
-  const dur = lang === "en" ? tour.durationEn : tour.durationDe;
 
-  document.getElementById("ap-title").textContent = `${tour.title} (${lang.toUpperCase()})`;
-  document.getElementById("ap-time").textContent = `0:00 / ${fmtTime(dur)}`;
-  document.getElementById("ap-chapter").textContent = "Intro · Dein Guide begrüßt dich im Museum …";
+  document.getElementById("ap-title").textContent = `Peri · Tour ${tour.num}: ${tour.title}`;
+  document.getElementById("ap-time").textContent = `0:00 / ${fmtTime(tour.duration)}`;
+  document.getElementById("ap-chapter").textContent = `Peri führt dich zu: ${tour.segments[0]?.label || ""}`;
   pill.hidden = false;
   syncFollowButton();
   syncAmbienceButton();
-  renderAudioTourStations(tour, null);
 
-  // Pre-position guide at the very first station of this tour so the visitor sees the tour starting immediately!
-  const firstStop = getTourSegments(tour, lang).find((s) => s.stationSlug);
-  if (firstStop) {
-    walkGuideToSlug(
-      firstStop.stationSlug,
-      firstStop.label,
-      1,
-      getTourSegments(tour, lang).filter((s) => s.stationSlug).length,
-      state.followGuide
-    );
+  // Immediately walk Peri & camera to Station 1!
+  const first = tour.segments[0];
+  if (first) {
+    walkPeriToTarget(first.targetId, first.label, 1, tour.segments.length, state.followGuide);
   }
 
-  if (audio.getAttribute("src") !== src) {
-    audio.setAttribute("src", src);
+  if (audio.getAttribute("src") !== tour.audio) {
+    audio.setAttribute("src", tour.audio);
     audio.load();
   }
+  audio.currentTime = 0;
   audio.play().catch(() => {});
 }
 
@@ -788,22 +681,18 @@ function initAudioDock() {
     audio.pause();
     pill.hidden = true;
     state.activeTourId = null;
-    state.lastGuideSlug = null;
+    state.lastTargetId = null;
     state.currentAudioItem = null;
+    state.manualJumpTarget = null;
+    state.engine.setPeriSpeaking(false);
     state.engine.clearGuideCompanion();
   });
 
   document.getElementById("ap-follow-btn")?.addEventListener("click", () => {
     state.followGuide = !state.followGuide;
     syncFollowButton();
-    if (state.followGuide && state.currentAudioItem) {
-      walkGuideToSlug(
-        state.lastGuideSlug,
-        state.currentAudioItem.name || state.currentAudioItem.title,
-        1,
-        1,
-        true
-      );
+    if (state.followGuide && state.lastTargetId) {
+      state.engine.setPeriTargetByExhibitId(state.lastTargetId, true);
     }
   });
 
@@ -813,9 +702,8 @@ function initAudioDock() {
   });
 
   document.getElementById("ap-open-plaque")?.addEventListener("click", () => {
-    if (state.currentAudioItem) {
-      openExhibitOverlay(state.currentAudioItem);
-    } else {
+    if (state.currentAudioItem) openExhibitOverlay(state.currentAudioItem);
+    else {
       const st = state.engine.stops[state.engine.currentStopIdx];
       if (st) openExhibitOverlay(st.exhibit);
     }
@@ -823,71 +711,70 @@ function initAudioDock() {
 
   audio.addEventListener("play", () => {
     playBtn.textContent = "⏸";
+    state.engine.setPeriSpeaking(true);
   });
   audio.addEventListener("pause", () => {
     playBtn.textContent = "▶";
+    state.engine.setPeriSpeaking(false);
+  });
+  audio.addEventListener("ended", () => {
+    playBtn.textContent = "▶";
+    state.engine.setPeriSpeaking(false);
   });
 
   audio.addEventListener("timeupdate", () => {
     const cur = audio.currentTime || 0;
-    const tour = state.data.tours.find((t) => t.id === state.activeTourId);
+    const tour = state.periTours.find((t) => t.id === state.activeTourId);
     if (!tour) return;
-    const knownDur = state.tourLang === "en" ? tour.durationEn : tour.durationDe;
-    const dur = (audio.duration && Number.isFinite(audio.duration) ? audio.duration : knownDur) || 0;
+    const dur = (audio.duration && Number.isFinite(audio.duration) ? audio.duration : tour.duration) || 0;
     timeEl.textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
     if (dur > 0) seek.value = String((cur / dur) * 100);
 
-    const segs = getTourSegments(tour, state.tourLang);
-    if (segs.length) {
-      const seg = segs.find((s) => cur >= s.start && cur <= s.end) || segs[0];
-      if (seg) {
-        const stationSegs = segs.filter((s) => s.stationSlug);
-        const stepIdx = seg.stationSlug
-          ? stationSegs.findIndex((s) => s.stationSlug === seg.stationSlug) + 1
-          : 0;
-        chapEl.textContent = seg.stationSlug
-          ? `Station ${stepIdx}/${stationSegs.length}: ${seg.label} (${seg.year || ""})`
-          : `${seg.label || "Intro"} · ${tour.subtitle}`;
+    // If user manually clicked a later station, don't let unseeked audio at 0:00 snap Peri back!
+    if (state.manualJumpTarget) {
+      if (cur >= (state.manualJumpExpectedStart || 0) - 0.5) {
+        state.manualJumpTarget = null;
+      } else {
+        return;
+      }
+    }
 
-        // Walk the visitor with the 3D Guide whenever the narrator moves to a new exhibit!
-        if (seg.stationSlug && seg.stationSlug !== state.lastGuideSlug) {
-          walkGuideToSlug(seg.stationSlug, seg.label, stepIdx, stationSegs.length, false);
-        }
+    const seg = tour.segments.find((s) => cur >= s.start && cur <= s.end) || tour.segments[0];
+    if (seg) {
+      const idx = tour.segments.indexOf(seg) + 1;
+      chapEl.textContent = `Station ${idx}/${tour.segments.length}: ${seg.label}`;
+      if (seg.targetId !== state.lastTargetId) {
+        walkPeriToTarget(seg.targetId, seg.label, idx, tour.segments.length, false);
       }
     }
   });
 
   seek?.addEventListener("input", () => {
-    const tour = state.data.tours.find((t) => t.id === state.activeTourId);
-    const knownDur = state.tourLang === "en" ? tour?.durationEn : tour?.durationDe;
-    const dur = (audio.duration && Number.isFinite(audio.duration) ? audio.duration : knownDur) || 0;
+    const tour = state.periTours.find((t) => t.id === state.activeTourId);
+    const dur = (audio.duration && Number.isFinite(audio.duration) ? audio.duration : tour?.duration) || 0;
     if (dur > 0) audio.currentTime = (Number(seek.value) / 100) * dur;
   });
 }
 
-/* ---------- Modal 3: 24 Podcasts & DACH Collectives ---------- */
+/* ---------- Modal 3: Podcasts & Collectives ---------- */
 function openPodcastsModal() {
   openModal("Hörlounge · 17 Podcasts & 7 DACH-Kollektive", (box) => {
     const list = el("div", { class: "modal-list" });
     state.data.podcasts.forEach((p) => {
       list.appendChild(
-        el(
-          "a",
-          {
-            class: "modal-row",
-            href: p.url || "#",
-            target: "_blank",
-            rel: "noopener noreferrer",
-            style: "text-decoration:none;color:inherit;",
-          },
-          [
-            el("div", {}, [
-              el("strong", { text: `${p.kind === "collective" ? "🤝" : "🎙️"} ${p.title}` }),
-              el("small", { text: `${p.region}${p.hosts ? ` · ${p.hosts}` : ""} — ${p.focus}` }),
-            ]),
-            el("span", { class: "drawer-chip", text: "Öffnen ↗" }),
-          ]
-        )
+        el("a", {
+          class: "modal-row",
+          href: p.url || "#",
+          target: "_blank",
+          rel: "noopener noreferrer",
+          style: "text-decoration:none;color:inherit;",
+        }, [
+          el("div", {}, [
+            el("strong", { text: `${p.kind === "collective" ? "🤝" : "🎙️"} ${p.title}` }),
+            el("small", { text: `${p.region}${p.hosts ? ` · ${p.hosts}` : ""} — ${p.focus}` }),
+          ]),
+          el("span", { class: "drawer-chip", text: "Öffnen ↗" }),
+        ])
       );
     });
     box.appendChild(list);
@@ -914,39 +801,21 @@ function openQuizModal() {
     if (state.quizPos >= state.quizPool.length) {
       box.append(
         el("h3", { text: `Runde abgeschlossen: ${state.quizScore} / ${state.quizPool.length} richtig!` }),
-        el("p", {
-          style: "color:var(--text-soft);",
-          text: "Alle 100 Fragen stammen direkt aus den Exponaten dieser 3D-Ausstellung.",
-        }),
-        el(
-          "button",
-          {
-            type: "button",
-            class: "btn-primary",
-            onclick: () => {
-              startQuizRound();
-              openQuizModal();
-            },
-          },
-          ["Neue 10 Fragen starten →"]
-        )
+        el("button", {
+          type: "button",
+          class: "btn-primary",
+          onclick: () => { startQuizRound(); openQuizModal(); },
+        }, ["Neue 10 Fragen starten →"])
       );
       return;
     }
 
     const q = state.quizPool[state.quizPos];
     box.append(
-      el(
-        "div",
-        {
-          style:
-            "display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.76rem;color:var(--gold);",
-        },
-        [
-          el("span", { text: `FRAGE ${state.quizPos + 1} / ${state.quizPool.length}` }),
-          el("span", { text: `PUNKTE: ${state.quizScore}` }),
-        ]
-      ),
+      el("div", { style: "display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.76rem;color:var(--gold);" }, [
+        el("span", { text: `FRAGE ${state.quizPos + 1} / ${state.quizPool.length}` }),
+        el("span", { text: `PUNKTE: ${state.quizScore}` }),
+      ]),
       el("h3", { style: "margin:0;font-family:var(--font-serif);font-size:1.25rem;", text: q.question })
     );
 
@@ -978,40 +847,18 @@ function openQuizModal() {
     if (state.quizAnswered) {
       const linked = q.relatedId ? state.byId.get(q.relatedId) : null;
       box.append(
-        el("p", {
-          style:
-            "margin:0;padding:12px 14px;border-radius:12px;background:rgba(226,180,99,0.1);border:1px solid var(--hud-border-gold);font-size:0.86rem;color:var(--text-soft);",
-          text: q.explanation || "",
-        }),
+        el("p", { style: "margin:0;padding:12px 14px;border-radius:12px;background:rgba(226,180,99,0.1);border:1px solid var(--hud-border-gold);font-size:0.86rem;color:var(--text-soft);", text: q.explanation || "" }),
         el("div", { class: "drawer-links" }, [
-          el(
-            "button",
-            {
-              type: "button",
-              class: "btn-primary",
-              onclick: () => {
-                state.quizPos++;
-                state.quizAnswered = false;
-                state.quizChosen = -1;
-                openQuizModal();
-              },
-            },
-            [state.quizPos + 1 < state.quizPool.length ? "Nächste Frage →" : "Ergebnis anzeigen →"]
-          ),
-          linked
-            ? el(
-                "button",
-                {
-                  type: "button",
-                  class: "btn-secondary",
-                  onclick: () => {
-                    modal.close();
-                    jumpToExhibitIn3D(linked, false);
-                  },
-                },
-                [`Im Museum ansehen: ${linked.name || linked.title}`]
-              )
-            : null,
+          el("button", {
+            type: "button",
+            class: "btn-primary",
+            onclick: () => { state.quizPos++; state.quizAnswered = false; state.quizChosen = -1; openQuizModal(); },
+          }, [state.quizPos + 1 < state.quizPool.length ? "Nächste Frage →" : "Ergebnis anzeigen →"]),
+          linked ? el("button", {
+            type: "button",
+            class: "btn-secondary",
+            onclick: () => { modal.close(); jumpToExhibitIn3D(linked, false); },
+          }, [`Im Museum ansehen: ${linked.name || linked.title}`]) : null,
         ])
       );
     }
@@ -1060,7 +907,6 @@ function initLanguages() {
     document.documentElement.lang = meta.code === "de" ? "de-AT" : meta.code;
     document.documentElement.dir = meta.dir;
     document.body.classList.toggle("is-rtl", meta.dir === "rtl");
-
     dd.querySelectorAll(".lang-opt").forEach((b) => b.classList.toggle("is-active", b.dataset.lang === meta.code));
 
     let dict = meta.code === "en" ? { ...EN_SPATIAL_UI } : null;
@@ -1090,16 +936,13 @@ function initLanguages() {
     for (const tn of nodes) {
       if (!state.origText.has(tn)) state.origText.set(tn, tn.nodeValue);
       const orig = state.origText.get(tn);
-      if (!dict) {
-        tn.nodeValue = orig;
-      } else {
+      if (!dict) tn.nodeValue = orig;
+      else {
         const trimmed = orig.trim();
-        if (trimmed && Object.hasOwn(dict, trimmed)) {
-          tn.nodeValue = orig.replace(trimmed, dict[trimmed]);
-        }
+        if (trimmed && Object.hasOwn(dict, trimmed)) tn.nodeValue = orig.replace(trimmed, dict[trimmed]);
       }
     }
-    document.getElementById("minimap-room-label").textContent = getSpaceLabel(state.space);
+    syncActiveHallUI(state.space);
     syncLightingButton();
     state.engine?.notifyStopChange();
   }
