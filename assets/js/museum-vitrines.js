@@ -5,6 +5,11 @@
    ========================================================================== */
 
 import * as THREE from "../vendor/three.module.min.js";
+import {
+  getWoodTextures,
+  getLeatherTextures,
+  getContactShadowTexture,
+} from "./pbr-studio.js?v=ue5-pbr-v4";
 
 export const VITRINE_EXHIBITS = [
   {
@@ -132,212 +137,561 @@ export const VITRINE_EXHIBITS = [
   },
 ];
 
+function makeBusSignTexture() {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 64;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#11161d";
+  ctx.fillRect(0, 0, 256, 64);
+  ctx.strokeStyle = "#d8b468";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(3, 3, 250, 58);
+  ctx.fillStyle = "#ffecaa";
+  ctx.font = "800 22px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("2857 · CLEVELAND AVE", 128, 34);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeRoadTexture() {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 128;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#22262f";
+  ctx.fillRect(0, 0, 256, 128);
+  ctx.fillStyle = "#d9a944";
+  for (let x = 14; x < 245; x += 48) {
+    ctx.fillRect(x, 60, 28, 8);
+  }
+  ctx.fillStyle = "rgba(255,255,255,0.22)";
+  ctx.fillRect(0, 6, 256, 4);
+  ctx.fillRect(0, 118, 256, 4);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function buildArtifactModel(id) {
   const g = new THREE.Group();
-  const gold = new THREE.MeshStandardMaterial({ color: 0xd9a74e, metalness: 0.82, roughness: 0.24 });
-  const brass = new THREE.MeshStandardMaterial({ color: 0x9c6e2f, metalness: 0.78, roughness: 0.3 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x1b202d, metalness: 0.38, roughness: 0.42 });
-  const chrome = new THREE.MeshStandardMaterial({ color: 0xdce2ec, metalness: 0.9, roughness: 0.16 });
-  const wood = new THREE.MeshStandardMaterial({ color: 0x6b3a1e, roughness: 0.48, metalness: 0.1 });
-  const cream = new THREE.MeshStandardMaterial({ color: 0xf4efe4, roughness: 0.4, metalness: 0.05 });
+  const woodTex = getWoodTextures("#7D4420", "#42200C");
+  const walnutTex = getWoodTextures("#4B2A18", "#26140A");
+  const leatherTex = getLeatherTextures("#5E2226", "#381114");
+
+  const gold = new THREE.MeshStandardMaterial({ color: 0xe6b858, metalness: 0.92, roughness: 0.18 });
+  const brass = new THREE.MeshStandardMaterial({ color: 0xc28f3d, metalness: 0.88, roughness: 0.24 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x181c26, metalness: 0.45, roughness: 0.38 });
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xedf2f8, metalness: 0.96, roughness: 0.1 });
+  const woodLacquer = new THREE.MeshPhysicalMaterial({
+    map: woodTex,
+    roughness: 0.28,
+    metalness: 0.04,
+    clearcoat: 0.85,
+    clearcoatRoughness: 0.14,
+  });
+  const walnutLacquer = new THREE.MeshPhysicalMaterial({
+    map: walnutTex,
+    roughness: 0.34,
+    metalness: 0.05,
+    clearcoat: 0.65,
+    clearcoatRoughness: 0.22,
+  });
+  const cream = new THREE.MeshPhysicalMaterial({
+    color: 0xf5efe3,
+    roughness: 0.24,
+    metalness: 0.04,
+    clearcoat: 0.72,
+    clearcoatRoughness: 0.16,
+  });
 
   if (id === "vitrine:bus2857") {
-    // Detailed 1955 Montgomery Green & Cream City Bus Nr. 2857!
+    // AAA 1955 GM TDH-3612 Montgomery City Lines Bus Nr. 2857!
     const bus = new THREE.Group();
-    const busGreen = new THREE.MeshStandardMaterial({ color: 0x1e5c45, roughness: 0.38, metalness: 0.22 });
-    const glassWin = new THREE.MeshStandardMaterial({ color: 0x1d2b3a, roughness: 0.15, metalness: 0.55 });
-    const tireMat = new THREE.MeshStandardMaterial({ color: 0x14161b, roughness: 0.85 });
-    const headGlow = new THREE.MeshBasicMaterial({ color: 0xfff0b0 });
+    const busGreen = new THREE.MeshPhysicalMaterial({
+      color: 0x1b6146,
+      roughness: 0.22,
+      metalness: 0.18,
+      clearcoat: 0.95,
+      clearcoatRoughness: 0.1,
+    });
+    const winGlass = new THREE.MeshPhysicalMaterial({
+      color: 0x1a2c3e,
+      roughness: 0.06,
+      metalness: 0.15,
+      clearcoat: 1.0,
+      transparent: true,
+      opacity: 0.52,
+    });
+    const seatMat = new THREE.MeshStandardMaterial({ color: 0x6b3c23, roughness: 0.65 });
+    const tireMat = new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.88 });
+    const headGlow = new THREE.MeshBasicMaterial({ color: 0xfff2ba });
+    const tailGlow = new THREE.MeshBasicMaterial({ color: 0xff3b3b });
 
-    const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.22, 0.38), busGreen);
+    // Lower Green Skirt & Upper Cream Shell
+    const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.21, 0.39), busGreen);
     lowerBody.position.y = 0.2;
-    const upperBody = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.2, 0.36), cream);
-    upperBody.position.y = 0.4;
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.05, 0.33), cream);
-    roof.position.y = 0.52;
+    const beltTrim = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.024, 0.405), chrome);
+    beltTrim.position.y = 0.305;
 
-    // Side & front windows
-    const sideWin = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.13, 0.37), glassWin);
-    sideWin.position.y = 0.39;
-    const frontWin = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.14, 0.3), glassWin);
-    frontWin.position.set(0.455, 0.39, 0);
+    // Window Pillars + Recessed Translucent Windows + Interior Bus Seats!
+    const upperFront = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 0.37), cream);
+    upperFront.position.set(0.45, 0.4, 0);
+    const upperBack = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 0.37), cream);
+    upperBack.position.set(-0.45, 0.4, 0);
+    const windowGlassShell = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.155, 0.365), winGlass);
+    windowGlassShell.position.y = 0.395;
 
-    // Chrome bumpers & headlights
-    const bumpF = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.045, 0.4), chrome);
-    bumpF.position.set(0.47, 0.11, 0);
-    const bumpB = bumpF.clone();
-    bumpB.position.x = -0.47;
+    // Window mullions along both sides
+    for (let px = -0.32; px <= 0.32; px += 0.16) {
+      [-0.186, 0.186].forEach((pz) => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.175, 0.014), cream);
+        post.position.set(px, 0.4, pz);
+        bus.add(post);
+      });
+    }
 
-    [-0.12, 0.12].forEach((hz) => {
-      const hl = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), headGlow);
-      hl.position.set(0.47, 0.19, hz);
-      bus.add(hl);
+    // Interior Rows of Seats visible through glass!
+    for (let sx = -0.3; sx <= 0.26; sx += 0.14) {
+      [-0.1, 0.1].forEach((sz) => {
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.095, 0.095), seatMat);
+        seat.position.set(sx, 0.33, sz);
+        bus.add(seat);
+      });
+    }
+
+    // Sculpted Curved Roof Crown + Roof Vents
+    const roofBase = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.045, 0.37), cream);
+    roofBase.position.y = 0.505;
+    const roofCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.9, 18, 1, false, 0, Math.PI), cream);
+    roofCrown.rotation.z = Math.PI / 2;
+    roofCrown.rotation.x = -Math.PI / 2;
+    roofCrown.scale.set(1, 1, 0.32);
+    roofCrown.position.y = 0.525;
+    [-0.22, 0.18].forEach((vx) => {
+      const vent = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.025, 0.12), chrome);
+      vent.position.set(vx, 0.575, 0);
+      bus.add(vent);
     });
 
-    // 4 wheels
-    const wheelGeo = new THREE.CylinderGeometry(0.085, 0.085, 0.055, 18);
+    // Authentic Glowing Destination Sign ("2857 · CLEVELAND AVE")
+    const signBox = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.055, 0.28), dark);
+    signBox.position.set(0.475, 0.505, 0);
+    const signFace = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.25, 0.046),
+      new THREE.MeshBasicMaterial({ map: makeBusSignTexture() })
+    );
+    signFace.rotation.y = Math.PI / 2;
+    signFace.position.set(0.498, 0.505, 0);
+
+    // Split Panoramic Front Windshield + Chrome Grill + Bumpers + Lights
+    const frontGlass = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.145, 0.31), winGlass);
+    frontGlass.position.set(0.478, 0.39, 0);
+    const windshieldBar = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.15, 0.014), chrome);
+    windshieldBar.position.set(0.482, 0.39, 0);
+
+    const bumpF = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.042, 0.42), chrome);
+    bumpF.position.set(0.495, 0.105, 0);
+    const bumpB = bumpF.clone();
+    bumpB.position.x = -0.495;
+
+    [-0.125, 0.125].forEach((hz) => {
+      const hlRing = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.02, 14), chrome);
+      hlRing.rotation.z = Math.PI / 2;
+      hlRing.position.set(0.482, 0.19, hz);
+      const hl = new THREE.Mesh(new THREE.SphereGeometry(0.025, 12, 12), headGlow);
+      hl.position.set(0.492, 0.19, hz);
+      const tl = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 10), tailGlow);
+      tl.position.set(-0.488, 0.19, hz);
+      bus.add(hlRing, hl, tl);
+    });
+
+    // 4 Rubber Tires with Recessed Chrome Hubcaps
+    const wheelGeo = new THREE.CylinderGeometry(0.088, 0.088, 0.06, 22);
     wheelGeo.rotateX(Math.PI / 2);
+    const hubGeo = new THREE.CylinderGeometry(0.048, 0.048, 0.066, 16);
+    hubGeo.rotateX(Math.PI / 2);
     [
-      [-0.28, 0.085, 0.18],
-      [-0.28, 0.085, -0.18],
-      [0.28, 0.085, 0.18],
-      [0.28, 0.085, -0.18],
+      [-0.29, 0.088, 0.185],
+      [-0.29, 0.088, -0.185],
+      [0.29, 0.088, 0.185],
+      [0.29, 0.088, -0.185],
     ].forEach(([wx, wy, wz]) => {
       const w = new THREE.Mesh(wheelGeo, tireMat);
       w.position.set(wx, wy, wz);
-      bus.add(w);
+      const hub = new THREE.Mesh(hubGeo, chrome);
+      hub.position.set(wx, wy, wz);
+      bus.add(w, hub);
     });
 
-    // Road base plate
-    const road = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.025, 0.56), dark);
-    road.position.y = 0.012;
-    bus.add(lowerBody, upperBody, roof, sideWin, frontWin, bumpF, bumpB, road);
-    bus.position.y = -0.15;
-    g.add(bus);
-    g.userData.animate = (t) => { g.rotation.y = Math.sin(t * 0.45) * 0.45 + 0.35; };
-  } else if (id === "vitrine:ampel") {
-    // 1923 Traffic Signal + Glowing Carbon-Filament Lightbulb
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.72, 12), dark);
-    pole.position.set(-0.18, 0.12, 0);
-    const box = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.44, 0.16), dark);
-    box.position.set(-0.18, 0.38, 0);
-
-    const redL = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 14), new THREE.MeshBasicMaterial({ color: 0xff4444 }));
-    redL.position.set(-0.18, 0.5, 0.08);
-    const yelL = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 14), new THREE.MeshBasicMaterial({ color: 0xffcc33 }));
-    yelL.position.set(-0.18, 0.38, 0.08);
-    const grnL = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 14), new THREE.MeshBasicMaterial({ color: 0x33e688 }));
-    grnL.position.set(-0.18, 0.26, 0.08);
-
-    // Vintage Lightbulb beside it
-    const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.11, 16), gold);
-    sock.position.set(0.22, 0.05, 0);
-    const bulbGlass = new THREE.Mesh(
-      new THREE.SphereGeometry(0.14, 20, 18),
-      new THREE.MeshStandardMaterial({ color: 0xfff3cc, emissive: 0xe29a28, emissiveIntensity: 0.7, transparent: true, opacity: 0.72 })
+    // Textured Street Asphalt Base with Yellow Center Line
+    const road = new THREE.Mesh(
+      new THREE.BoxGeometry(1.08, 0.03, 0.6),
+      new THREE.MeshStandardMaterial({ map: makeRoadTexture(), roughness: 0.82 })
     );
-    bulbGlass.position.set(0.22, 0.22, 0);
-    g.add(pole, box, redL, yelL, grnL, sock, bulbGlass);
-    g.position.y = -0.15;
+    road.position.y = 0.015;
+    bus.add(
+      lowerBody,
+      beltTrim,
+      upperFront,
+      upperBack,
+      windowGlassShell,
+      roofBase,
+      roofCrown,
+      signBox,
+      signFace,
+      frontGlass,
+      windshieldBar,
+      bumpF,
+      bumpB,
+      road
+    );
+    bus.position.y = -0.16;
+    g.add(bus);
     g.userData.animate = (t) => {
-      g.rotation.y = t * 0.4;
+      g.rotation.y = Math.sin(t * 0.45) * 0.5 + 0.35;
+    };
+  } else if (id === "vitrine:ampel") {
+    // 1923 Garrett Morgan Cast-Iron Traffic Signal + Blown-Glass Latimer Carbon-Filament Bulb
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.07, 16), dark);
+    base.position.set(-0.2, 0.035, 0);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.044, 0.72, 16), dark);
+    pole.position.set(-0.2, 0.38, 0);
+    const housing = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.46, 0.17), brass);
+    housing.position.set(-0.2, 0.52, 0);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.09, 4), dark);
+    cap.rotation.y = Math.PI / 4;
+    cap.position.set(-0.2, 0.79, 0);
+
+    const makeLens = (y, hex) => {
+      const visor = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.052, 0.052, 0.06, 14, 1, true, 0, Math.PI),
+        dark
+      );
+      visor.rotation.z = Math.PI / 2;
+      visor.rotation.y = Math.PI / 2;
+      visor.position.set(-0.2, y + 0.015, 0.1);
+      const lens = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 14), new THREE.MeshBasicMaterial({ color: hex }));
+      lens.position.set(-0.2, y, 0.088);
+      g.add(visor, lens);
+      return lens;
+    };
+    const redL = makeLens(0.65, 0xff4040);
+    const yelL = makeLens(0.52, 0xffcc2a);
+    const grnL = makeLens(0.39, 0x2de88a);
+
+    // Sculpted Pear-Shaped Blown-Glass Latimer Lightbulb (LatheGeometry!)
+    const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.054, 0.12, 20), gold);
+    sock.position.set(0.24, 0.12, 0);
+    const bulbPts = [
+      new THREE.Vector2(0.052, 0.0),
+      new THREE.Vector2(0.058, 0.06),
+      new THREE.Vector2(0.115, 0.14),
+      new THREE.Vector2(0.145, 0.24),
+      new THREE.Vector2(0.125, 0.34),
+      new THREE.Vector2(0.065, 0.4),
+      new THREE.Vector2(0.0, 0.415),
+    ];
+    const bulbGlass = new THREE.Mesh(
+      new THREE.LatheGeometry(bulbPts, 28),
+      new THREE.MeshPhysicalMaterial({
+        color: 0xfff5d6,
+        emissive: 0xd98a1c,
+        emissiveIntensity: 0.45,
+        roughness: 0.06,
+        metalness: 0.05,
+        clearcoat: 1.0,
+        transparent: true,
+        opacity: 0.58,
+      })
+    );
+    bulbGlass.position.set(0.24, 0.17, 0);
+
+    // Glowing Carbon Loop Filament inside the glass!
+    const filament = new THREE.Mesh(
+      new THREE.TorusGeometry(0.055, 0.008, 8, 24, Math.PI * 1.45),
+      new THREE.MeshBasicMaterial({ color: 0xffe484 })
+    );
+    filament.position.set(0.24, 0.36, 0);
+    filament.rotation.z = -Math.PI * 0.22;
+
+    g.add(base, pole, housing, cap, sock, bulbGlass, filament);
+    g.position.y = -0.18;
+    g.userData.animate = (t) => {
+      g.rotation.y = t * 0.38;
       const phase = Math.floor(t) % 3;
-      redL.scale.setScalar(phase === 0 ? 1.25 : 0.7);
-      yelL.scale.setScalar(phase === 1 ? 1.25 : 0.7);
-      grnL.scale.setScalar(phase === 2 ? 1.25 : 0.7);
+      redL.scale.setScalar(phase === 0 ? 1.28 : 0.68);
+      yelL.scale.setScalar(phase === 1 ? 1.28 : 0.68);
+      grnL.scale.setScalar(phase === 2 ? 1.28 : 0.68);
     };
   } else if (id === "vitrine:violine") {
-    // Classical Viennese Violin + Leather Chronicle Book
-    const body1 = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.05, 20), wood);
-    body1.rotation.x = Math.PI / 2;
-    body1.position.set(-0.12, 0.12, 0);
-    const body2 = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.05, 20), wood);
-    body2.rotation.x = Math.PI / 2;
-    body2.position.set(-0.12, 0.29, 0);
-    const neck = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.34, 0.03), dark);
-    neck.position.set(-0.12, 0.5, 0);
-    const bow = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.65, 8), gold);
-    bow.rotation.z = -0.42;
-    bow.position.set(0.06, 0.28, 0.05);
-    // Chronicle book
-    const book = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.36), new THREE.MeshStandardMaterial({ color: 0x5c1f24, roughness: 0.6 }));
-    book.position.set(0.24, 0.04, 0);
-    const pages = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.06, 0.34), cream);
-    pages.position.set(0.25, 0.04, 0);
-    g.add(body1, body2, neck, bow, book, pages);
-    g.position.y = -0.1;
-    g.userData.animate = (t) => { g.rotation.y = t * 0.42; };
+    // Authentic Carved Concert Violin (ExtrudeGeometry) + Bow + Gilded Vienna Chronicle
+    const vShape = new THREE.Shape();
+    vShape.moveTo(0, -0.22);
+    vShape.bezierCurveTo(0.18, -0.22, 0.19, -0.05, 0.08, 0.0);
+    vShape.bezierCurveTo(0.15, 0.05, 0.14, 0.19, 0, 0.2);
+    vShape.bezierCurveTo(-0.14, 0.19, -0.15, 0.05, -0.08, 0.0);
+    vShape.bezierCurveTo(-0.19, -0.05, -0.18, -0.22, 0, -0.22);
+
+    const vBody = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(vShape, { depth: 0.048, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.01, bevelSegments: 4 }),
+      woodLacquer
+    );
+    vBody.position.set(-0.14, 0.26, -0.024);
+
+    const fingerboard = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.36, 0.026), dark);
+    fingerboard.position.set(-0.14, 0.48, 0.03);
+    const scroll = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.01, 10, 18), woodLacquer);
+    scroll.position.set(-0.14, 0.67, 0.02);
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.012, 0.022), cream);
+    bridge.position.set(-0.14, 0.22, 0.045);
+    const tailpiece = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.11, 0.016), dark);
+    tailpiece.position.set(-0.14, 0.11, 0.042);
+
+    // 4 Fine Metallic Violin Strings
+    [-0.012, -0.004, 0.004, 0.012].forEach((sx) => {
+      const str = new THREE.Mesh(new THREE.CylinderGeometry(0.0018, 0.0018, 0.54, 6), chrome);
+      str.position.set(-0.14 + sx, 0.38, 0.052);
+      g.add(str);
+    });
+
+    // Horsehair Bow
+    const bowStick = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.008, 0.68, 10), woodLacquer);
+    bowStick.rotation.z = -0.36;
+    bowStick.position.set(0.05, 0.32, 0.06);
+    const bowHair = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.64, 6), cream);
+    bowHair.rotation.z = -0.36;
+    bowHair.position.set(0.065, 0.31, 0.06);
+
+    // Gilded Leather Vienna Chronicle Book
+    const bookCover = new THREE.Mesh(
+      new THREE.BoxGeometry(0.3, 0.085, 0.38),
+      new THREE.MeshStandardMaterial({ map: leatherTex.map, bumpMap: leatherTex.bumpMap, bumpScale: 0.015, roughness: 0.52 })
+    );
+    bookCover.position.set(0.24, 0.045, 0);
+    const bookPages = new THREE.Mesh(new THREE.BoxGeometry(0.275, 0.062, 0.355), cream);
+    bookPages.position.set(0.255, 0.045, 0);
+    const bookGold = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.09, 0.22), gold);
+    bookGold.position.set(0.24, 0.045, 0);
+
+    g.add(vBody, fingerboard, scroll, bridge, tailpiece, bowStick, bowHair, bookCover, bookPages, bookGold);
+    g.position.y = -0.12;
+    g.userData.animate = (t) => {
+      g.rotation.y = t * 0.4;
+    };
   } else if (id === "vitrine:timbuktu") {
-    // Gilded Compass + Ancient Scroll
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.06, 32), gold);
-    disc.position.set(-0.1, 0.06, 0);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.022, 12, 48), brass);
-    ring.rotation.x = 1.1;
-    ring.position.set(-0.1, 0.26, 0);
-    const needle = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.34, 6), new THREE.MeshBasicMaterial({ color: 0x5ed3c6 }));
+    // Engraved Brass Astrolabe + Spinning Compass + Illuminated Timbuktu Manuscript
+    const baseDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.055, 36), brass);
+    baseDisc.position.set(-0.1, 0.04, 0);
+    const dialPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.062, 32), dark);
+    dialPlate.position.set(-0.1, 0.042, 0);
+    const ringOuter = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.022, 14, 48), gold);
+    ringOuter.rotation.x = 1.05;
+    ringOuter.position.set(-0.1, 0.3, 0);
+    const ringInner = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.016, 12, 40), brass);
+    ringInner.rotation.y = 0.7;
+    ringInner.position.set(-0.1, 0.3, 0);
+    const needle = new THREE.Mesh(
+      new THREE.ConeGeometry(0.036, 0.36, 6),
+      new THREE.MeshPhysicalMaterial({ color: 0x5ed3c6, emissive: 0x165e58, roughness: 0.15, clearcoat: 1.0 })
+    );
     needle.rotation.z = Math.PI / 2;
-    needle.position.set(-0.1, 0.12, 0);
-    const scroll = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.46, 16), cream);
+    needle.position.set(-0.1, 0.1, 0);
+
+    // Illuminated Parchment Scroll with Gold Finials & Red Seal
+    const scroll = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.48, 20), cream);
     scroll.rotation.z = Math.PI / 2.2;
-    scroll.position.set(0.18, 0.16, 0.12);
-    const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.02, 16), new THREE.MeshStandardMaterial({ color: 0xb82828 }));
-    seal.position.set(0.18, 0.22, 0.12);
-    g.add(disc, ring, needle, scroll, seal);
-    g.position.y = -0.05;
-    g.userData.animate = (t) => { needle.rotation.y = t * 1.1; ring.rotation.z = t * 0.5; g.rotation.y = t * 0.3; };
+    scroll.position.set(0.2, 0.16, 0.1);
+    const seal = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.045, 0.045, 0.022, 18),
+      new THREE.MeshPhysicalMaterial({ color: 0xb02222, roughness: 0.3, clearcoat: 0.7 })
+    );
+    seal.position.set(0.2, 0.225, 0.1);
+    g.add(baseDisc, dialPlate, ringOuter, ringInner, needle, scroll, seal);
+    g.position.y = -0.06;
+    g.userData.animate = (t) => {
+      needle.rotation.y = t * 1.1;
+      ringOuter.rotation.z = t * 0.45;
+      ringInner.rotation.x = t * 0.6;
+      g.rotation.y = t * 0.28;
+    };
   } else if (id === "vitrine:rednerpult") {
-    // 1963 March on Washington Podium + Chrome Microphones
-    const base = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.05, 0.36), wood);
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.54, 0.24), wood);
-    body.position.y = 0.28;
-    const desk = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.05, 0.34), wood);
-    desk.position.y = 0.56;
+    // 1963 March on Washington Burled-Walnut Lectern + 4 Ribbed-Chrome Shure-55 Microphones
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.055, 0.4), walnutLacquer);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.54, 0.26), walnutLacquer);
+    body.position.y = 0.29;
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.05, 0.36), walnutLacquer);
+    desk.position.y = 0.57;
     desk.rotation.x = 0.24;
-    const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.02, 20), gold);
+    const paper = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.012, 0.24), cream);
+    paper.position.set(0, 0.6, 0.0);
+    paper.rotation.x = 0.24;
+    const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.022, 24), gold);
     seal.rotation.x = Math.PI / 2;
-    seal.position.set(0, 0.36, 0.13);
-    g.add(base, body, desk, seal);
-    [-0.1, 0, 0.1].forEach((mx) => {
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.16, 8), chrome);
-      stem.position.set(mx, 0.64, 0.06);
-      const mic = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.04, 6, 12), chrome);
-      mic.position.set(mx, 0.73, 0.06);
-      g.add(stem, mic);
+    seal.position.set(0, 0.37, 0.14);
+    g.add(base, body, desk, paper, seal);
+
+    [-0.14, -0.048, 0.048, 0.14].forEach((mx, idx) => {
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.01, 0.17 + (idx % 2) * 0.03, 10), chrome);
+      stem.position.set(mx, 0.66, 0.07);
+      const micHead = new THREE.Mesh(new THREE.CapsuleGeometry(0.024, 0.045, 8, 16), chrome);
+      micHead.position.set(mx, 0.76 + (idx % 2) * 0.025, 0.07);
+      const micBand = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.004, 8, 18), dark);
+      micBand.rotation.x = Math.PI / 2;
+      micBand.position.copy(micHead.position);
+      g.add(stem, micHead, micBand);
     });
     g.position.y = -0.18;
-    g.userData.animate = (t) => { g.rotation.y = Math.sin(t * 0.5) * 0.55; };
+    g.userData.animate = (t) => {
+      g.rotation.y = Math.sin(t * 0.48) * 0.55;
+    };
   } else if (id === "vitrine:gitarre") {
-    // Vintage Electric Guitar + Rotating Gold Vinyl Record
+    // Sister Rosetta Tharpe Sculpted Double-Cutaway Electric Guitar + Clearcoat Gold Vinyl LP
     const guitar = new THREE.Group();
-    const gBody = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.055, 24), new THREE.MeshStandardMaterial({ color: 0xf4efe4, roughness: 0.3, metalness: 0.2 }));
-    gBody.rotation.x = Math.PI / 2;
-    const gNeck = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.42, 0.03), wood);
-    gNeck.position.y = 0.34;
-    const gHead = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.1, 0.03), gold);
-    gHead.position.y = 0.58;
-    guitar.add(gBody, gNeck, gHead);
-    guitar.position.set(-0.18, 0.1, 0.06);
+    const gShape = new THREE.Shape();
+    gShape.moveTo(0, -0.22);
+    gShape.bezierCurveTo(0.2, -0.22, 0.21, -0.04, 0.1, 0.02);
+    gShape.bezierCurveTo(0.16, 0.09, 0.14, 0.2, 0.04, 0.18);
+    gShape.lineTo(0.03, 0.13);
+    gShape.lineTo(-0.03, 0.13);
+    gShape.lineTo(-0.04, 0.18);
+    gShape.bezierCurveTo(-0.14, 0.2, -0.16, 0.09, -0.1, 0.02);
+    gShape.bezierCurveTo(-0.21, -0.04, -0.2, -0.22, 0, -0.22);
+
+    const gBody = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(gShape, { depth: 0.048, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.008, bevelSegments: 4 }),
+      cream
+    );
+    gBody.position.z = -0.024;
+    const gNeck = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.44, 0.028), walnutLacquer);
+    gNeck.position.set(0, 0.34, 0.01);
+    const gHead = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.11, 0.028), gold);
+    gHead.position.set(0, 0.59, 0.01);
+    const pickup1 = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.042, 0.016), chrome);
+    pickup1.position.set(0, 0.02, 0.035);
+    const pickup2 = pickup1.clone();
+    pickup2.position.y = -0.065;
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.022, 0.018), gold);
+    bridge.position.set(0, -0.13, 0.035);
+    guitar.add(gBody, gNeck, gHead, pickup1, pickup2, bridge);
+    guitar.position.set(-0.18, 0.14, 0.06);
     guitar.rotation.z = 0.22;
 
-    const vinyl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.018, 36), gold);
+    const vinyl = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.25, 0.25, 0.016, 48),
+      new THREE.MeshPhysicalMaterial({ color: 0xe6b856, metalness: 0.94, roughness: 0.14, clearcoat: 1.0 })
+    );
     vinyl.rotation.x = Math.PI / 2.2;
-    vinyl.position.set(0.22, 0.24, -0.04);
-    const vLbl = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.024, 24), dark);
+    vinyl.position.set(0.22, 0.26, -0.04);
+    const vLbl = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.022, 24), dark);
     vLbl.rotation.x = Math.PI / 2.2;
     vLbl.position.copy(vinyl.position);
     g.add(guitar, vinyl, vLbl);
     g.position.y = -0.1;
-    g.userData.animate = (t) => { vinyl.rotation.y = t * 1.4; g.rotation.y = t * 0.38; };
+    g.userData.animate = (t) => {
+      vinyl.rotation.y = t * 1.4;
+      g.rotation.y = t * 0.36;
+    };
   } else {
-    // Space Shuttle Endeavour Orbiter + Orbital Arc
+    // Space Shuttle Endeavour (STS-47) — Sculpted Delta Wings, Cockpit Windows, OMS Pods & SSME Nozzles
     const shuttle = new THREE.Group();
-    const fus = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.62, 16), cream);
+    const fus = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.102, 0.64, 24), cream);
     fus.rotation.z = Math.PI / 2;
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.22, 16), dark);
-    nose.rotation.z = -Math.PI / 2;
-    nose.position.x = 0.42;
-    const wings = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.022, 0.64), cream);
-    wings.position.set(-0.08, -0.03, 0);
-    const heat = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.015, 0.62), dark);
-    heat.position.set(-0.08, -0.045, 0);
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.24, 0.025), cream);
-    tail.position.set(-0.24, 0.14, 0);
-    const thrGlow = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.18, 12), new THREE.MeshBasicMaterial({ color: 0x5ed3c6 }));
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.088, 20, 16), cream);
+    nose.scale.set(2.3, 1, 1);
+    nose.position.x = 0.32;
+    const noseCap = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 12), dark);
+    noseCap.scale.set(1.8, 0.9, 0.9);
+    noseCap.position.x = 0.48;
+
+    // Cockpit Windows
+    const cockpit = new THREE.Mesh(
+      new THREE.BoxGeometry(0.075, 0.036, 0.105),
+      new THREE.MeshPhysicalMaterial({ color: 0x0e1826, roughness: 0.05, clearcoat: 1.0 })
+    );
+    cockpit.position.set(0.32, 0.058, 0);
+
+    // Swept Delta Wings (ExtrudeGeometry!)
+    const wShape = new THREE.Shape();
+    wShape.moveTo(0.24, 0.07);
+    wShape.lineTo(-0.28, 0.36);
+    wShape.lineTo(-0.32, 0.32);
+    wShape.lineTo(-0.32, -0.32);
+    wShape.lineTo(-0.28, -0.36);
+    wShape.lineTo(0.24, -0.07);
+    wShape.closePath();
+    const wings = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(wShape, { depth: 0.022, bevelEnabled: true, bevelThickness: 0.005, bevelSize: 0.005 }),
+      cream
+    );
+    wings.rotation.x = Math.PI / 2;
+    wings.position.set(0, -0.028, 0);
+
+    const heatShield = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(wShape, { depth: 0.012, bevelEnabled: false }),
+      dark
+    );
+    heatShield.rotation.x = Math.PI / 2;
+    heatShield.scale.set(0.98, 0.98, 1);
+    heatShield.position.set(0, -0.046, 0);
+
+    // Vertical Tail Fin + Twin OMS Pods + 3 SSME Main Engine Nozzles
+    const tailShape = new THREE.Shape();
+    tailShape.moveTo(-0.08, 0);
+    tailShape.lineTo(-0.28, 0.27);
+    tailShape.lineTo(-0.34, 0.27);
+    tailShape.lineTo(-0.3, 0);
+    tailShape.closePath();
+    const tail = new THREE.Mesh(new THREE.ExtrudeGeometry(tailShape, { depth: 0.024, bevelEnabled: false }), cream);
+    tail.position.set(0, 0.05, -0.012);
+
+    [-0.072, 0.072].forEach((oz) => {
+      const oms = new THREE.Mesh(new THREE.CapsuleGeometry(0.036, 0.12, 8, 14), cream);
+      oms.rotation.z = Math.PI / 2;
+      oms.position.set(-0.26, 0.048, oz);
+      shuttle.add(oms);
+    });
+
+    [
+      [-0.35, 0.035, 0],
+      [-0.35, -0.025, -0.045],
+      [-0.35, -0.025, 0.045],
+    ].forEach(([nx, ny, nz]) => {
+      const nozzle = new THREE.Mesh(new THREE.ConeGeometry(0.034, 0.085, 14), dark);
+      nozzle.rotation.z = -Math.PI / 2;
+      nozzle.position.set(nx, ny, nz);
+      shuttle.add(nozzle);
+    });
+
+    const thrGlow = new THREE.Mesh(
+      new THREE.ConeGeometry(0.068, 0.22, 16),
+      new THREE.MeshBasicMaterial({ color: 0x5ed3c6, transparent: true, opacity: 0.78 })
+    );
     thrGlow.rotation.z = Math.PI / 2;
-    thrGlow.position.x = -0.4;
-    shuttle.add(fus, nose, wings, heat, tail, thrGlow);
+    thrGlow.position.x = -0.48;
+    shuttle.add(fus, nose, noseCap, cockpit, wings, heatShield, tail, thrGlow);
     shuttle.rotation.set(0.15, 0.3, 0.38);
     shuttle.position.y = 0.22;
 
-    const orbit = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.012, 10, 48), gold);
+    const orbit = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.012, 12, 56), gold);
     orbit.rotation.x = 1.25;
     orbit.position.y = 0.16;
     g.add(shuttle, orbit);
     g.userData.animate = (t) => {
       shuttle.position.y = 0.22 + Math.sin(t * 2.2) * 0.04;
-      g.rotation.y = t * 0.48;
+      g.rotation.y = t * 0.45;
     };
   }
+
+  g.traverse((obj) => {
+    if (obj.isMesh) {
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+    }
+  });
   return g;
 }
 
@@ -345,31 +699,61 @@ export function createVitrineShowcase(vitrine, x, z, plaqueTex) {
   const group = new THREE.Group();
   group.position.set(x, 0, z);
 
-  const plinthMat = new THREE.MeshStandardMaterial({ color: 0x1b1e28, roughness: 0.42, metalness: 0.22 });
-  const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4a44d, metalness: 0.85, roughness: 0.24 });
+  const walnutTex = getWoodTextures("#27211E", "#151210");
+  const plinthMat = new THREE.MeshPhysicalMaterial({
+    map: walnutTex,
+    roughness: 0.38,
+    metalness: 0.12,
+    clearcoat: 0.45,
+  });
+  const brassMat = new THREE.MeshStandardMaterial({ color: 0xe2b45a, metalness: 0.92, roughness: 0.18 });
   const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0xdff6ff,
+    color: 0xeaf8ff,
     transparent: true,
-    opacity: 0.22,
-    roughness: 0.08,
-    metalness: 0.1,
+    opacity: 0.17,
+    roughness: 0.04,
+    metalness: 0.08,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.02,
     depthWrite: false,
   });
 
-  // Museum Plinth
-  const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.94, 1.38), plinthMat);
-  plinth.position.y = 0.47;
-  const brassTrim = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.055, 1.44), brassMat);
-  brassTrim.position.y = 0.95;
+  // Grounded Soft AO Contact Shadow on Museum Floor
+  const aoFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.15, 2.15),
+    new THREE.MeshBasicMaterial({
+      map: getContactShadowTexture(),
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.8,
+    })
+  );
+  aoFloor.rotation.x = -Math.PI / 2;
+  aoFloor.position.y = 0.012;
 
-  // Glass Showcase Box + Brass Corner Posts + Top Canopy Light
+  // Beveled Museum Plinth with Brass Base & Top Molding
+  const baseKick = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.08, 1.46), brassMat);
+  baseKick.position.y = 0.04;
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.88, 1.38), plinthMat);
+  plinth.position.y = 0.5;
+  plinth.castShadow = true;
+  plinth.receiveShadow = true;
+  const brassTrim = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.055, 1.44), brassMat);
+  brassTrim.position.y = 0.96;
+
+  // Clearcoat Physical Glass Showcase + Mitered Brass Corner Posts + Recessed LED Canopy
   const glassBox = new THREE.Mesh(new THREE.BoxGeometry(1.32, 1.08, 1.32), glassMat);
-  glassBox.position.y = 1.52;
-  const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.07, 1.4), plinthMat);
-  canopy.position.y = 2.09;
-  const canopyGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.16, 1.16), new THREE.MeshBasicMaterial({ color: 0xfff3d4 }));
+  glassBox.position.y = 1.53;
+  const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.075, 1.42), plinthMat);
+  canopy.position.y = 2.1;
+  const canopyTrim = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.026, 1.45), brassMat);
+  canopyTrim.position.y = 2.065;
+  const canopyGlow = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.16, 1.16),
+    new THREE.MeshBasicMaterial({ color: 0xfff6dc })
+  );
   canopyGlow.rotation.x = Math.PI / 2;
-  canopyGlow.position.y = 2.05;
+  canopyGlow.position.y = 2.055;
 
   [
     [-0.66, -0.66],
@@ -377,12 +761,12 @@ export function createVitrineShowcase(vitrine, x, z, plaqueTex) {
     [-0.66, 0.66],
     [0.66, 0.66],
   ].forEach(([cx, cz]) => {
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.12, 8), brassMat);
-    post.position.set(cx, 1.52, cz);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.019, 1.12, 12), brassMat);
+    post.position.set(cx, 1.53, cz);
     group.add(post);
   });
 
-  // Detailed 3D Artifact inside the glass vitrine
+  // High-Detail 3D Hero Artifact inside the glass vitrine
   const artifact = buildArtifactModel(vitrine.id);
   artifact.position.y = 1.24;
 
@@ -406,7 +790,20 @@ export function createVitrineShowcase(vitrine, x, z, plaqueTex) {
   plaqueMesh.userData.exhibit = vitrine;
   plaqueMesh.userData.hitKind = "plaque";
 
-  group.add(plinth, brassTrim, glassBox, canopy, canopyGlow, artifact, hitMesh, plaqueBack, plaqueMesh);
+  group.add(
+    aoFloor,
+    baseKick,
+    plinth,
+    brassTrim,
+    glassBox,
+    canopy,
+    canopyTrim,
+    canopyGlow,
+    artifact,
+    hitMesh,
+    plaqueBack,
+    plaqueMesh
+  );
 
   return {
     group,
@@ -415,3 +812,4 @@ export function createVitrineShowcase(vitrine, x, z, plaqueTex) {
     animate: artifact.userData.animate || null,
   };
 }
+
