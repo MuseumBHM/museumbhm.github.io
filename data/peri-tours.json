@@ -1,0 +1,275 @@
+[
+  {
+    "id": "peri-tour-1",
+    "num": "01",
+    "title": "Erfindungen in deinem Alltag",
+    "subtitle": "Mit Peri zu Ampel, Glühbirne, GPS & Super Soaker",
+    "vitrineId": "vitrine:ampel",
+    "audio": "assets/audio/tours/peri-tour-1.mp3",
+    "duration": 57.0,
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 16.32,
+        "targetId": "person:23-lewis-latimer",
+        "label": "Lewis Latimer",
+        "caption": "Hallo, ich bin Peri, dein Museums-Guide! Komm mit mir in Saal eins. Hier starten wir bei Lewis Latimer. Ohne seinen robusten Kohlefaden hätten Glühbirnen damals nur wenige Stunden geleuchtet. Er machte elektrisches Licht erst alltagstauglich."
+      },
+      {
+        "start": 17.14,
+        "end": 32.76,
+        "targetId": "vitrine:ampel",
+        "label": "3D-Vitrine: Ampel & Glühbirne",
+        "caption": "Schau mal hier direkt in unsere Glasvitrine! Du siehst die dreifarbige Verkehrsampel von Garrett Morgan aus dem Jahr 1923 neben einer historischen Kohlefaden-Glühbirne. Mit dem gelben Warnlicht rettete Morgan unzählige Menschenleben auf den Straßen."
+      },
+      {
+        "start": 33.58,
+        "end": 43.34,
+        "targetId": "person:18-garrett-morgan",
+        "label": "Garrett Morgan",
+        "caption": "Und genau hier hängt Garrett Morgan selbst. Neben der Ampel erfand er auch eine frühe Gasmaske, mit der er persönlich verschüttete Arbeiter aus einem Tunnel rettete."
+      },
+      {
+        "start": 44.16,
+        "end": 57.14,
+        "targetId": "person:15-gladys-west",
+        "label": "Dr. Gladys West",
+        "caption": "Ein paar Schritte weiter wartet Dr. Gladys West. Ihre mathematischen Satellitenmodelle der Erde bilden das Fundament für jedes GPS in deinem Smartphone. Klicke gerne auf ihre Infotafel für noch mehr Details!"
+      }
+    ]
+  },
+  {
+    "id": "peri-tour-2",
+    "num": "02",
+    "title": "Starke Frauen & Mut im Bus",
+    "subtitle": "Mit Peri zu Rosa Parks, Bus Nr. 2857 & Harriet Tubman",
+    "vitrineId": "vitrine:bus2857",
+    "audio": "assets/audio/tours/peri-tour-2.mp3",
+    "duration": 61.87,
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 14.81,
+        "targetId": "person:03-harriet-tubman",
+        "label": "Harriet Tubman",
+        "caption": "Willkommen auf unserer Tour Starke Frauen! Ich bin Peri und führe dich zuerst zu Harriet Tubman. Sie befreite sich selbst aus der Sklaverei und kehrte immer wieder zurück, um über siebzig Menschen über die Underground Railroad in die Freiheit zu führen."
+      },
+      {
+        "start": 15.62,
+        "end": 28.15,
+        "targetId": "person:rosa-parks",
+        "label": "Rosa Parks",
+        "caption": "Jetzt gehen wir weiter zu Rosa Parks. Entgegen dem alten Mythos war sie nicht einfach müde, sondern zwölf Jahre lang eine erfahrene Bürgerrechts-Ermittlerin. Ihr ruhiges Nein im Bus veränderte die Welt."
+      },
+      {
+        "start": 28.97,
+        "end": 48.19,
+        "targetId": "vitrine:bus2857",
+        "label": "3D-Vitrine: Bus Nr. 2857",
+        "caption": "Bleib kurz stehen und schau in diese Glasvitrine! Das ist ein 3D-Modell des berühmten Busses Nummer 2857 aus Montgomery. Am ersten Dezember 1955 blieb Rosa Parks genau auf so einem Sitz sitzen und löste den dreihunderteinundachtzigtägigen Busboykott aus."
+      },
+      {
+        "start": 49.01,
+        "end": 62.02,
+        "targetId": "event:montgomery-bus-boycott",
+        "label": "Montgomery Bus Boycott",
+        "caption": "Folge mir durch den großen Bogen in Saal zwei! Hier siehst du den historischen Montgomery Bus Boycott. Vierzigtausend Menschen gingen solidarisch zu Fuß, bis das Oberste Gericht die Rassentrennung in Bussen kippte."
+      }
+    ]
+  },
+  {
+    "id": "peri-tour-3",
+    "num": "03",
+    "title": "Schwarze Geschichte in Wien & DACH",
+    "subtitle": "Mit Peri zu Angelo Soliman, Wiener Violine & May Ayim",
+    "vitrineId": "vitrine:violine",
+    "audio": "assets/audio/tours/peri-tour-3.mp3",
+    "duration": 48.84,
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 14.98,
+        "targetId": "person:10-angelo-soliman",
+        "label": "Angelo Soliman",
+        "caption": "Servus! Ich bin Peri und zeige dir heute Schwarze Geschichte mitten im deutschsprachigen Raum. Hier in Saal eins treffen wir Angelo Soliman. Im achtzehnten Jahrhundert war er ein hochgebildeter Gelehrter, Sprachgenie und Erzieher in Wien."
+      },
+      {
+        "start": 15.79,
+        "end": 29.16,
+        "targetId": "vitrine:violine",
+        "label": "3D-Vitrine: Wiener Violine & Chronik",
+        "caption": "Hier in unserer Glasvitrine funkelt eine klassische Wiener Violine neben einer historischen Chronik. Sie erinnert an das brillante Zusammenspiel von George Bridgetower und Ludwig van Beethoven im Wien des Jahres 1803."
+      },
+      {
+        "start": 29.98,
+        "end": 38.02,
+        "targetId": "person:anton-wilhelm-amo",
+        "label": "Anton Wilhelm Amo / Wien",
+        "caption": "Und hier entdecken wir eine weitere wegweisende Persönlichkeit im deutschsprachigen Raum, die schon vor Jahrhunderten Wissenschaft und Kultur prägte."
+      },
+      {
+        "start": 38.83,
+        "end": 48.98,
+        "targetId": "person:22-may-ayim",
+        "label": "May Ayim",
+        "caption": "Zum Abschluss dieser Runde besuchen wir May Ayim. Als Dichterin und Pädagogin prägte sie den Begriff Afrodeutsch und schuf eine kraftvolle Stimme für eine ganze Generation."
+      }
+    ]
+  },
+  {
+    "id": "peri-tour-4",
+    "num": "04",
+    "title": "Globale Freiheit & Timbuktu",
+    "subtitle": "Mit Peri zu Mansa Musa, Timbuktu-Kompass & Nelson Mandela",
+    "vitrineId": "vitrine:timbuktu",
+    "audio": "assets/audio/tours/peri-tour-4.mp3",
+    "duration": 47.86,
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 13.68,
+        "targetId": "person:01-mansa-musa",
+        "label": "Mansa Musa",
+        "caption": "Hallo, ich bin Peri! Begleite mich auf eine Weltreise durch acht Jahrhunderte Geschichte. Wir beginnen bei Mansa Musa, dem Herrscher des westafrikanischen Mali-Reichs, der Timbuktu zu einem der größten Wissenszentren der Welt machte."
+      },
+      {
+        "start": 14.5,
+        "end": 27.19,
+        "targetId": "vitrine:timbuktu",
+        "label": "3D-Vitrine: Kompass & Timbuktu-Rolle",
+        "caption": "Schau in diese Vitrine: Ein vergoldeter Navigationskompass und eine antike Manuskriptrolle aus Timbuktu. Hunderttausende Handschriften zu Astronomie, Medizin und Recht wurden dort über Jahrhunderte bewahrt."
+      },
+      {
+        "start": 28.01,
+        "end": 36.7,
+        "targetId": "person:02-toussaint-louverture",
+        "label": "Toussaint Louverture",
+        "caption": "Weiter geht es zu Toussaint Louverture. Er führte die Haitianische Revolution an, aus der die erste freie Schwarze Republik der Welt hervorging."
+      },
+      {
+        "start": 37.51,
+        "end": 48.0,
+        "targetId": "person:05-nelson-mandela",
+        "label": "Nelson Mandela",
+        "caption": "Und hier stehen wir vor Nelson Mandela. Nach siebenundzwanzig Jahren Haft überwand er die Apartheid durch Versöhnung statt Rache und wurde Südafrikas erster frei gewählter Präsident."
+      }
+    ]
+  },
+  {
+    "id": "peri-tour-5",
+    "num": "05",
+    "title": "Der Weg zur Gleichberechtigung",
+    "subtitle": "Mit Peri zu Frederick Douglass, Rednerpult 1963 & Dr. King",
+    "vitrineId": "vitrine:rednerpult",
+    "audio": "assets/audio/tours/peri-tour-5.mp3",
+    "duration": 48.86,
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 12.84,
+        "targetId": "person:frederick-douglass",
+        "label": "Frederick Douglass",
+        "caption": "Komm mit, ich bin Peri! Auf dieser Tour erleben wir den langen Kampf für Bürgerrechte. Hier steht Frederick Douglass: Er lernte heimlich lesen, entkam der Sklaverei und wurde einer der größten Redner seiner Zeit."
+      },
+      {
+        "start": 13.66,
+        "end": 23.69,
+        "targetId": "person:martin-luther-king-jr",
+        "label": "Dr. Martin Luther King Jr.",
+        "caption": "Ein paar Schritte weiter erwartet uns Dr. Martin Luther King Junior. Mit gewaltfreiem Widerstand inspirierte er Millionen Menschen weltweit für gleiche Rechte einzustehen."
+      },
+      {
+        "start": 24.5,
+        "end": 38.26,
+        "targetId": "vitrine:rednerpult",
+        "label": "3D-Vitrine: Rednerpult 1963",
+        "caption": "Hier in der Glasvitrine siehst du das historische Rednerpult mit den Mikrofonen des March on Washington von 1963. Vor über zweihundertfünfzigtausend Menschen hielt Dr. King hier seine weltberühmte Rede I Have a Dream."
+      },
+      {
+        "start": 39.07,
+        "end": 49.01,
+        "targetId": "event:march-on-washington",
+        "label": "March on Washington",
+        "caption": "Gehen wir durch den Durchgang in Saal zwei! Dieses Foto zeigt das gewaltige Menschenmeer vor dem Lincoln Memorial, das den Weg für das historische Bürgerrechtsgesetz ebnete."
+      }
+    ]
+  },
+  {
+    "id": "peri-tour-6",
+    "num": "06",
+    "title": "Stimmen, Klänge & Worte",
+    "subtitle": "Mit Peri zu Sister Rosetta Tharpe, E-Gitarre & Nina Simone",
+    "vitrineId": "vitrine:gitarre",
+    "audio": "assets/audio/tours/peri-tour-6.mp3",
+    "duration": 50.47,
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 15.48,
+        "targetId": "person:20-sister-rosetta-tharpe",
+        "label": "Sister Rosetta Tharpe",
+        "caption": "Schön, dass du dabei bist! Ich bin Peri und nehme dich mit in die Welt von Musik und Literatur. Hier rockt Sister Rosetta Tharpe: Schon in den 1930er Jahren spielte sie elektrisch verstärkte Gitarre und wurde zur Patin des Rock and Roll."
+      },
+      {
+        "start": 16.3,
+        "end": 29.47,
+        "targetId": "vitrine:gitarre",
+        "label": "3D-Vitrine: E-Gitarre & Goldene Platte",
+        "caption": "Blick mal in unsere Musik-Vitrine! Eine klassische E-Gitarre neben einer goldenen Schallplatte. Musik war für Schwarze Künstlerinnen und Künstler immer mehr als Unterhaltung — sie war Mut, Protest und Freiheit."
+      },
+      {
+        "start": 30.29,
+        "end": 39.58,
+        "targetId": "person:nina-simone",
+        "label": "Nina Simone",
+        "caption": "Gleich daneben siehst du Nina Simone. Die klassisch ausgebildete Pianistin nutzte ihre unverwechselbare Stimme kompromisslos für die Bürgerrechtsbewegung."
+      },
+      {
+        "start": 40.39,
+        "end": 50.62,
+        "targetId": "person:toni-morrison",
+        "label": "Toni Morrison",
+        "caption": "Und hier würdigen wir Toni Morrison, die erste Schwarze Frau, die den Literaturnobelpreis erhielt. Ihre Romane geben vergessenen Stimmen eine unsterbliche Sprache."
+      }
+    ]
+  },
+  {
+    "id": "peri-tour-7",
+    "num": "07",
+    "title": "Forschen, Heilen, Bis ins All",
+    "subtitle": "Mit Peri zu Mary Seacole, Space Shuttle & Dr. Mae Jemison",
+    "vitrineId": "vitrine:shuttle",
+    "audio": "assets/audio/tours/peri-tour-7.mp3",
+    "duration": 50.71,
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 12.19,
+        "targetId": "person:mary-seacole",
+        "label": "Mary Seacole",
+        "caption": "Willkommen auf unserer Wissenschafts-Tour! Ich bin Peri. Zuerst besuchen wir Mary Seacole, eine mutige Heilerin und Krankenschwester, die im Krimkrieg unter Lebensgefahr Verwundete versorgte."
+      },
+      {
+        "start": 13.01,
+        "end": 22.97,
+        "targetId": "person:19-patricia-bath",
+        "label": "Dr. Patricia Bath",
+        "caption": "Weiter geht es zu Dr. Patricia Bath. Sie erfand die Laserphako-Sonde gegen den Grauen Star und schenkte unzähligen Menschen auf der ganzen Welt das Augenlicht zurück."
+      },
+      {
+        "start": 23.78,
+        "end": 37.27,
+        "targetId": "vitrine:shuttle",
+        "label": "3D-Vitrine: Space Shuttle Endeavour",
+        "caption": "Schau nach oben in diese leuchtende Vitrine! Das 3D-Modell des Space Shuttle Endeavour erinnert an den zwölften September 1992, als Dr. Mae Jemison als erste Schwarze Frau ins Weltall startete."
+      },
+      {
+        "start": 38.09,
+        "end": 50.86,
+        "targetId": "person:mae-jemison",
+        "label": "Dr. Mae Jemison",
+        "caption": "Und hier hängt Dr. Mae Jemison persönlich: Ärztin, Ingenieurin, Tänzerin und NASA-Astronautin. Ihr Motto gilt für unser ganzes Museum: Lass dich niemals von der begrenzten Vorstellungskraft anderer aufhalten!"
+      }
+    ]
+  }
+]

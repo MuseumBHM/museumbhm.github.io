@@ -20,34 +20,25 @@
     <div id="visitor-toast" class="visitor-toast" role="status" aria-live="polite" hidden></div>
   </div>
 
-  <!-- Welcome Entrance Curtain -->
+  <!-- Welcome Entrance Curtain: Choose Guided Tour with 3D Peri OR Walk Freely -->
   <div id="entry-curtain" class="entry-curtain" role="dialog" aria-modal="true" aria-labelledby="entry-title">
     <div class="entry-card">
       <div class="entry-card__badge">
         <span class="live-dot" aria-hidden="true"></span>
-        <span>BEGEHBARES 3D-MUSEUM · FSK 0 · FREI ZUGÄNGLICH</span>
+        <span>4 VERBUNDENE 3D-SÄLE · 7 3D-VITRINEN · GUIDE PERI · FSK 0</span>
       </div>
-      <h1 id="entry-title">MuseumBHM <em>3D Ausstellung</em></h1>
+      <h1 id="entry-title">Willkommen im <em>MuseumBHM 3D</em></h1>
       <p class="entry-card__lead">
-        Spaziere durch <strong>4 lichtdurchflutete 3D-Ausstellungssäle</strong> voller lebendiger Schwarzer Geschichte aus der Peri-Datenbank:
-        <strong>56 Persönlichkeiten</strong>, <strong>50 Historische Momente</strong>, <strong>30 Mahnmale</strong> &amp; <strong>44 Stimmen der Jetztzeit</strong> — oder lass dich von unserem <strong>Audio-Guide</strong> persönlich durch das Museum führen.
+        Alle <strong>4 Ausstellungssäle</strong> sind durch begehbare Bögen miteinander verbunden. Lass dich von unserem <strong>3D-Maskottchen Peri</strong> persönlich zu den Bildern &amp; <strong>3D-Glasvitrinen</strong> führen — oder spaziere frei durch das ganze Museum!
       </p>
 
-      <div class="entry-controls-hint">
-        <div class="hint-chip"><strong>1. Klick auf Bild</strong><span>Direkt davor treten</span></div>
-        <div class="hint-chip"><strong>2. Klick auf Infotafel</strong><span>Overlay mit Text &amp; Quellen</span></div>
-        <div class="hint-chip"><strong>Klick auf Boden</strong><span>Frei durch den Saal gehen</span></div>
-        <div class="hint-chip"><strong>Audio-Guide</strong><span>Mit Guide zu jeder Person</span></div>
-      </div>
+      <div class="entry-mode-title">🎧 Geführte Tour mit 3D-Guide Peri direkt starten:</div>
+      <div id="entry-tour-grid" class="entry-tour-grid" aria-label="Geführte Peri-Touren wählen"></div>
 
       <div class="entry-actions">
         <button type="button" id="enter-free-btn" class="btn-primary">
-          <span>3D-Museum betreten</span>
+          <span>Frei durch alle 4 Säle gehen</span>
           <span aria-hidden="true">→</span>
-        </button>
-        <button type="button" id="enter-audio-btn" class="btn-secondary">
-          <span aria-hidden="true">🎧</span>
-          <span>Mit Audio-Guide starten</span>
         </button>
       </div>
     </div>
@@ -173,6 +164,11 @@
   <!-- SPLIT-SCREEN MUSEUM EXHIBIT OVERLAY (Image Left · Curated Info Right) -->
   <div id="exhibit-overlay" class="exhibit-overlay" role="dialog" aria-modal="true" aria-labelledby="ov-title" hidden>
     <div class="exhibit-card">
+      <div class="exhibit-top-bar">
+        <span class="exhibit-museum-tag">MUSEUMS-INFOTAFEL · PERI-DATENBANK</span>
+        <button type="button" id="ov-close" class="mini-btn" aria-label="Infotafel schließen">✕</button>
+      </div>
+
       <div class="exhibit-card__left">
         <div class="exhibit-frame" id="ov-media-wrap">
           <img id="ov-photo" class="exhibit-photo" src="" alt="" />
@@ -188,10 +184,6 @@
       </div>
 
       <div class="exhibit-card__right">
-        <div class="exhibit-right-head">
-          <span class="exhibit-museum-tag">MUSEUMS-INFOTAFEL · PERI-DATENBANK</span>
-          <button type="button" id="ov-close" class="mini-btn" aria-label="Infotafel schließen">✕</button>
-        </div>
         <div id="ov-body" class="exhibit-right-body"></div>
       </div>
     </div>
